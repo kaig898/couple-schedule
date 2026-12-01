@@ -80,6 +80,27 @@
     App.renderCalendar();
   });
 
+  document.getElementById('batchModeBtn').addEventListener('click', () => {
+    App.state.batchMode = !App.state.batchMode;
+    if (!App.state.batchMode) App.state.batchDates = [];
+    App.saveState();
+    App.renderCalendar();
+  });
+
+  document.getElementById('batchClearBtn').addEventListener('click', () => {
+    App.state.batchDates = [];
+    App.saveState();
+    App.renderCalendar();
+  });
+
+  document.getElementById('batchAddBtn').addEventListener('click', () => {
+    if (!(App.state.batchDates || []).length) {
+      App.showToast('請先喺月曆點選至少一日');
+      return;
+    }
+    App.openEventModal(null, null, true);
+  });
+
   document.getElementById('goTodayBtn').addEventListener('click', () => {
     App.state.viewYear = 2026;
     App.state.viewMonth = 11;

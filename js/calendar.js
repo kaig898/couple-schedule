@@ -3,6 +3,7 @@
     const mode = App.state.calendarFilter || 'all';
     if (mode === 'all') return eventsList;
     if (mode === 'shift') return eventsList.filter(e => e.type === 'shift');
+    if (mode === 'school') return eventsList.filter(e => e.type === 'school');
     return eventsList.filter(e => e.owner === mode);
   }
 
@@ -13,6 +14,16 @@
     document.querySelectorAll('.cal-filter-chip').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.calFilter === (st.calendarFilter || 'all'));
     });
+
+    const batchBtn = document.getElementById('batchModeBtn');
+    const batchBar = document.getElementById('batchBar');
+    const batchCountText = document.getElementById('batchCountText');
+    if (batchBtn && batchBar) {
+      batchBtn.classList.toggle('active-batch', !!st.batchMode);
+      batchBar.classList.toggle('hidden', !st.batchMode);
+      const cnt = (st.batchDates || []).length;
+      batchCountText.textContent = cnt > 0 ? `已揀 ${cnt} 日` : '請點選月曆上要加入嘅日期';
+    }
 
     const grid = document.getElementById('calendarGrid');
     grid.innerHTML = '';
@@ -32,18 +43,30 @@
         st.events.filter(e => e.date === dateStr)
       ).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
       const isSelected = st.selectedDate === dateStr;
+      const isBatchPicked = st.batchMode && (st.batchDates || []).includes(dateStr);
       const isToday = App.TODAY_STR === dateStr;
 
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'day-cell' + (isSelected ? ' selected' : isToday ? ' today' : '');
+      btn.className = 'day-cell' + (isBatchPicked ? ' batch-picked' : isSelected ? ' selected' : isToday ? ' today' : '');
 
       const topRow = document.createElement('div');
       topRow.className = 'day-top';
+      const leftGrp = document.createElement('div');
+      leftGrp.style.cssText = 'display:flex;align-items:baseline;gap:3px;min-width:0;';
       const numSpan = document.createElement('span');
       numSpan.className = 'day-num';
       numSpan.textContent = day;
-      topRow.appendChild(numSpan);
+      leftGrp.appendChild(numSpan);
+
+      const lunar = App.getLunarShort ? App.getLunarShort(dateStr) : null;
+      if (lunar && lunar.text) {
+        const lunarSpan = document.createElement('span');
+        lunarSpan.className = 'day-lunar' + (lunar.isHighlight ? ' highlight' : '');
+        lunarSpan.textContent = lunar.text;
+        leftGrp.appendChild(lunarSpan);
+      }
+      topRow.appendChild(leftGrp);
 
       if (dayEvents.length > 2) {
         const more = document.createElement('span');
@@ -59,12 +82,21 @@
         const meta = App.getOwnerMeta(ev.owner);
         const pill = document.createElement('div');
         pill.className = `day-pill ${meta.pillCls}`;
-        pill.textContent = (ev.type === 'shift' ? '💼 ' : '') + ev.title;
+        pill.textContent = (ev.type === 'shift' ? '💼 ' : ev.type === 'school' ? '🎒 ' : '') + ev.title;
         pillsWrap.appendChild(pill);
       });
       btn.appendChild(pillsWrap);
 
       btn.addEventListener('click', () => {
+        if (st.batchMode) {
+          st.batchDates = st.batchDates || [];
+          const idx = st.batchDates.indexOf(dateStr);
+          if (idx === -1) st.batchDates.push(dateStr);
+          else st.batchDates.splice(idx, 1);
+          App.saveState();
+          App.renderCalendar();
+          return;
+        }
         st.selectedDate = dateStr;
         App.saveState();
         App.renderCalendar();
@@ -78,6 +110,8 @@
   App.renderDayEvents = function () {
     const st = App.state;
     document.getElementById('selectedDateHeading').textContent = App.formatDisplayDate(st.selectedDate);
+    const lunarFull = App.getLunarFull ? App.getLunarFull(st.selectedDate) : '';
+    document.getElementById('selectedDateSub').textContent = lunarFull ? `${lunarFull} · 當日日程安排` : '當日日程安排';
 
     document.querySelectorAll('.filter-chip').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.filter === st.filterOwner);
@@ -110,7 +144,7 @@
               <div class="event-meta">
                 <span class="event-time">${App.escapeHtml(ev.time)}</span>
                 <span class="badge ${meta.pillCls}">${meta.label}</span>
-                ${ev.type === 'shift' ? '<span class="badge badge-shift">💼 上班表</span>' : ''}
+                ${ev.type === 'shift' ? '<span class="badge badge-shift">💼 上班表</span>' : ev.type === 'school' ? '<span class="badge badge-school">🎒 番學/活動</span>' : ''}
                 <span style="font-size:11px;color:var(--text-muted);">· ${addedByLabel}</span>
               </div>
               <p class="event-title ${ev.done ? 'done-text' : ''}">${App.escapeHtml(ev.title)}</p>

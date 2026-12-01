@@ -25,7 +25,7 @@
               <h1 class="brand-title">CoupleSync</h1>
               <span class="live-badge hide-mobile"><span class="live-dot"></span>Live</span>
             </div>
-            <p class="brand-sub" id="headerDateText">2026年12月1日 · 雙人日程</p>
+            <p class="brand-sub" id="headerDateText">2026年12月1日 · 一家三口日程</p>
           </div>
         </div>
 
@@ -63,9 +63,10 @@
       <div class="cal-layout">
         <div class="glass-card card-pad">
           <div class="section-head">
-            <div style="display:flex;align-items:center;gap:8px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <h2 id="calendarMonthTitle" class="section-title">2026年 12月</h2>
               <button id="goTodayBtn" type="button" class="mini-btn">今日</button>
+              <button id="batchModeBtn" type="button" class="mini-btn">☑️ 批量揀日</button>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
               <button id="prevMonthBtn" type="button" class="icon-btn" aria-label="上個月">
@@ -79,10 +80,20 @@
 
           <div class="filter-row">
             <button type="button" data-cal-filter="all" class="cal-filter-chip chip">全部</button>
-            <button type="button" data-cal-filter="me" class="cal-filter-chip chip">👨🏻 只睇我</button>
-            <button type="button" data-cal-filter="wife" class="cal-filter-chip chip">👩🏻 只睇老婆</button>
-            <button type="button" data-cal-filter="both" class="cal-filter-chip chip">💑 一齊</button>
-            <button type="button" data-cal-filter="shift" class="cal-filter-chip chip">💼 只睇上班表</button>
+            <button type="button" data-cal-filter="me" class="cal-filter-chip chip">👨🏻 我</button>
+            <button type="button" data-cal-filter="wife" class="cal-filter-chip chip">👩🏻 老婆</button>
+            <button type="button" data-cal-filter="son" class="cal-filter-chip chip">👦🏻 仔仔</button>
+            <button type="button" data-cal-filter="both" class="cal-filter-chip chip">👨‍👩‍👦 一家</button>
+            <button type="button" data-cal-filter="shift" class="cal-filter-chip chip">💼 上班表</button>
+            <button type="button" data-cal-filter="school" class="cal-filter-chip chip">🎒 番學活動</button>
+          </div>
+
+          <div id="batchBar" class="batch-bar hidden">
+            <span id="batchCountText" style="font-size:12px;font-weight:700;">已揀 0 日（請點選月曆日期）</span>
+            <div style="display:flex;gap:6px;">
+              <button id="batchClearBtn" type="button" class="mini-btn">清空</button>
+              <button id="batchAddBtn" type="button" class="primary-btn" style="padding:6px 10px;">+ 批量新增</button>
+            </div>
           </div>
 
           <div class="weekdays-grid">
@@ -91,10 +102,11 @@
           <div id="calendarGrid" class="days-grid"></div>
 
           <div class="cal-legend">
-            <div class="legend-items">
-              <span><span class="legend-dot" style="background:#818cf8;"></span>我（老公）</span>
+            <div class="legend-items" style="flex-wrap:wrap;gap:8px;">
+              <span><span class="legend-dot" style="background:#818cf8;"></span>我</span>
               <span><span class="legend-dot" style="background:#fb7185;"></span>老婆</span>
-              <span><span class="legend-dot" style="background:#34d399;"></span>一齊</span>
+              <span><span class="legend-dot" style="background:#38bdf8;"></span>仔仔</span>
+              <span><span class="legend-dot" style="background:#34d399;"></span>一家</span>
             </div>
             <span style="color:var(--text-muted);">點選日期查看或新增</span>
           </div>
@@ -116,7 +128,8 @@
             <button type="button" data-filter="all" class="filter-chip chip">全部</button>
             <button type="button" data-filter="me" class="filter-chip chip">👨🏻 我</button>
             <button type="button" data-filter="wife" class="filter-chip chip">👩🏻 老婆</button>
-            <button type="button" data-filter="both" class="filter-chip chip">💑 一齊</button>
+            <button type="button" data-filter="son" class="filter-chip chip">👦🏻 仔仔</button>
+            <button type="button" data-filter="both" class="filter-chip chip">👨‍👩‍👦 一家</button>
           </div>
 
           <div id="dayEventsList" class="events-list"></div>
@@ -174,9 +187,10 @@
           <form id="todoForm" style="display:flex;flex-wrap:wrap;gap:8px;">
             <input id="todoInput" type="text" placeholder="輸入待辦事項（例如：買牛奶、交水電費）" class="form-input" style="flex:1;min-width:160px;" required />
             <select id="todoAssignee" class="form-input" style="width:auto;font-weight:600;">
-              <option value="both">💑 一齊</option>
+              <option value="both">👨‍👩‍👦 一家</option>
               <option value="me">👨🏻 我負責</option>
               <option value="wife">👩🏻 老婆負責</option>
+              <option value="son">👦🏻 仔仔事項</option>
             </select>
             <button type="submit" class="primary-btn">加入</button>
           </form>
@@ -218,21 +232,21 @@
       </div>
       <form id="eventForm" class="modal-body">
         <input type="hidden" id="editEventId" value="" />
-        <div class="grid-2">
-          <div>
-            <label class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">類型</label>
-            <div class="grid-2" style="gap:6px;">
-              <button type="button" data-ev-type="event" class="type-select-btn seg-btn">📅 日程</button>
-              <button type="button" data-ev-type="shift" class="type-select-btn seg-btn">💼 上班表</button>
-            </div>
+        <div>
+          <label class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">邊個嘅日程？</label>
+          <div class="grid-4">
+            <button type="button" data-owner="me" class="owner-select-btn seg-btn">👨🏻 我</button>
+            <button type="button" data-owner="wife" class="owner-select-btn seg-btn">👩🏻 老婆</button>
+            <button type="button" data-owner="son" class="owner-select-btn seg-btn">👦🏻 仔仔</button>
+            <button type="button" data-owner="both" class="owner-select-btn seg-btn">👨‍👩‍👦 一家</button>
           </div>
-          <div>
-            <label class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">邊個？</label>
-            <div class="grid-3">
-              <button type="button" data-owner="me" class="owner-select-btn seg-btn">👨🏻 我</button>
-              <button type="button" data-owner="wife" class="owner-select-btn seg-btn">👩🏻 老婆</button>
-              <button type="button" data-owner="both" class="owner-select-btn seg-btn">💑 一齊</button>
-            </div>
+        </div>
+        <div>
+          <label class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">類型</label>
+          <div class="grid-3">
+            <button type="button" data-ev-type="event" class="type-select-btn seg-btn">📅 一般日程</button>
+            <button type="button" data-ev-type="shift" class="type-select-btn seg-btn">💼 上班表</button>
+            <button type="button" data-ev-type="school" class="type-select-btn seg-btn">🎒 番學/活動</button>
           </div>
         </div>
         <div id="shiftPresetsBox" class="hidden">
@@ -244,12 +258,22 @@
             <button type="button" data-shift-preset="休息 OFF" data-shift-time="00:00" class="shift-preset-btn mini-btn" style="color:#34d399;">🛌 休息 OFF</button>
           </div>
         </div>
+        <div id="schoolPresetsBox" class="hidden">
+          <label class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">仔仔番學 / 活動快捷</label>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" data-shift-preset="番學" data-shift-time="08:30" class="shift-preset-btn mini-btn">🏫 番學 08:30</button>
+            <button type="button" data-shift-preset="放學接送" data-shift-time="15:30" class="shift-preset-btn mini-btn">🚌 放學接送 15:30</button>
+            <button type="button" data-shift-preset="游水 / 運動班" data-shift-time="16:30" class="shift-preset-btn mini-btn">🏊 運動班 16:30</button>
+            <button type="button" data-shift-preset="補習 / 興趣班" data-shift-time="17:00" class="shift-preset-btn mini-btn">🎨 興趣班 17:00</button>
+          </div>
+        </div>
         <div>
           <label for="evTitle" class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">日程標題</label>
           <input id="evTitle" type="text" placeholder="例如：放工一齊食飯 / 早班 09-18" class="form-input" required />
         </div>
+        <div id="batchDatesSummary" class="hidden glass-elevated" style="padding:10px 12px;font-size:12px;font-weight:600;color:#34d399;"></div>
         <div class="grid-2">
-          <div>
+          <div id="singleDateWrap">
             <label for="evDate" class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">日期</label>
             <input id="evDate" type="date" class="form-input" required />
           </div>
@@ -275,6 +299,7 @@
 
   <!-- Modular Scripts (Order Matters) -->
   <script src="js/state.js"></script>
+  <script src="js/lunar.js"></script>
   <script src="js/calendar.js"></script>
   <script src="js/week.js"></script>
   <script src="js/shared.js"></script>

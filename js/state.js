@@ -11,12 +11,17 @@ window.CoupleApp = window.CoupleApp || {};
     viewYear: 2026,
     viewMonth: 11,
     selectedDate: App.TODAY_STR,
+    batchMode: false,
+    batchDates: [],
     calendarFilter: 'all',
     filterOwner: 'all',
     weekAnchorDate: App.TODAY_STR,
     events: [
       { id: 'sh_1', title: '早班 09-18', date: '2026-12-01', time: '09:00', owner: 'me', type: 'shift', addedBy: 'me', location: '公司', done: false },
       { id: 'sh_2', title: '中班 14-22', date: '2026-12-01', time: '14:00', owner: 'wife', type: 'shift', addedBy: 'wife', location: '門市', done: false },
+      { id: 'sc_1', title: '番學', date: '2026-12-01', time: '08:30', owner: 'son', type: 'school', addedBy: 'wife', location: '學校', done: true },
+      { id: 'sc_2', title: '游水班', date: '2026-12-01', time: '16:30', owner: 'son', type: 'school', addedBy: 'me', location: '泳池', done: false },
+      { id: 'sc_3', title: '番學 + 畫畫班', date: '2026-12-02', time: '08:30', owner: 'son', type: 'school', addedBy: 'wife', location: '學校', done: false },
       { id: 'sh_3', title: '早班 09-18', date: '2026-12-02', time: '09:00', owner: 'me', type: 'shift', addedBy: 'me', location: '公司', done: false },
       { id: 'sh_4', title: '休息 OFF', date: '2026-12-02', time: '00:00', owner: 'wife', type: 'shift', addedBy: 'wife', location: '', done: false },
       { id: 'sh_5', title: '夜班 22-06', date: '2026-12-03', time: '22:00', owner: 'me', type: 'shift', addedBy: 'me', location: '公司', done: false },
@@ -80,7 +85,8 @@ window.CoupleApp = window.CoupleApp || {};
   App.getOwnerMeta = function (owner) {
     if (owner === 'me') return { label: '👨🏻 我', pillCls: 'pill-me', borderCls: 'border-me' };
     if (owner === 'wife') return { label: '👩🏻 老婆', pillCls: 'pill-wife', borderCls: 'border-wife' };
-    return { label: '💑 一齊', pillCls: 'pill-both', borderCls: 'border-both' };
+    if (owner === 'son') return { label: '👦🏻 仔仔', pillCls: 'pill-son', borderCls: 'border-son' };
+    return { label: '👨‍👩‍👦 一家', pillCls: 'pill-both', borderCls: 'border-both' };
   };
 
   let toastTimer = null;

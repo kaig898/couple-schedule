@@ -42,7 +42,7 @@
                         <span>${App.escapeHtml(ev.time)}</span>
                         <span>${meta.label}</span>
                       </div>
-                      <p style="margin:3px 0 0;font-size:12px;font-weight:700;">${ev.type === 'shift' ? '💼 ' : ''}${App.escapeHtml(ev.title)}</p>
+                      <p style="margin:3px 0 0;font-size:12px;font-weight:700;">${ev.type === 'shift' ? '💼 ' : ev.type === 'school' ? '🎒 ' : ''}${App.escapeHtml(ev.title)}</p>
                     </div>
                   `;
                 }).join('')}</div>`
