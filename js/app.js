@@ -35,6 +35,7 @@
     App.renderWeekView();
     App.renderCountdowns();
     App.renderTodos();
+    if (App.renderExpenses) App.renderExpenses();
   };
 
   document.getElementById('themeToggleBtn').addEventListener('click', () => {
@@ -87,41 +88,12 @@
     App.renderCalendar();
   });
 
-  let batchDelConfirmTimer = null;
-  let batchDelArmed = false;
-
   document.getElementById('batchClearBtn').addEventListener('click', () => {
     App.state.batchDates = [];
     App.state.batchMode = false;
     App.saveState();
     App.renderCalendar();
     App.renderDayEvents();
-  });
-
-  document.getElementById('batchDeleteBtn').addEventListener('click', () => {
-    const dates = App.state.batchDates || [];
-    if (!dates.length) return;
-    const btn = document.getElementById('batchDeleteBtn');
-    if (!batchDelArmed) {
-      batchDelArmed = true;
-      btn.textContent = '⚠️ 再撳確認刪除';
-      if (batchDelConfirmTimer) clearTimeout(batchDelConfirmTimer);
-      batchDelConfirmTimer = setTimeout(() => {
-        batchDelArmed = false;
-        btn.textContent = '🗑️ 刪呢幾日日程';
-      }, 3000);
-      return;
-    }
-    batchDelArmed = false;
-    btn.textContent = '🗑️ 刪呢幾日日程';
-    const before = App.state.events.length;
-    App.state.events = App.state.events.filter(ev => !dates.includes(ev.date));
-    const removed = before - App.state.events.length;
-    App.state.batchDates = [];
-    App.state.batchMode = false;
-    App.saveState();
-    App.renderAll();
-    App.showToast(`已刪除所選日子共 ${removed} 項日程`);
   });
 
   document.getElementById('batchAddBtn').addEventListener('click', () => {
@@ -301,6 +273,118 @@
     App.renderAll();
     App.showToast('已重設為範例日程');
   });
+
+
+  // Search schedules
+  const searchInput = document.getElementById('searchInput');
+  const searchBox = document.getElementById('searchResultsBox');
+  if (searchInput && searchBox) {
+    searchInput.addEventListener('input', () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) {
+        searchBox.classList.add('hidden');
+        searchBox.innerHTML = '';
+        return;
+      }
+      const matches = App.state.events
+        .filter(ev => (ev.title || '').toLowerCase().includes(q) || (ev.location || '').toLowerCase().includes(q))
+        .sort((a, b) => a.date.localeCompare(b.date));
+      searchBox.classList.remove('hidden');
+      if (matches.length === 0) {
+        searchBox.innerHTML = '<div class="empty-box" style="padding:12px;">搵唔到相關日程</div>';
+        return;
+      }
+      searchBox.innerHTML = matches.slice(0, 8).map(ev => {
+        const meta = App.getOwnerMeta(ev.owner);
+        return `
+          <button type="button" data-jump-date="${ev.date}" class="glass-elevated" style="width:100%;padding:8px 10px;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;">
+            <span style="font-size:12px;font-weight:700;">${App.escapeHtml(ev.date)} · ${App.escapeHtml(ev.title)}</span>
+            <span class="badge ${meta.pillCls}">${meta.label}</span>
+          </button>
+        `;
+      }).join('');
+    });
+
+    searchBox.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-jump-date]');
+      if (!btn) return;
+      const d = btn.dataset.jumpDate;
+      const p = d.split('-').map(Number);
+      App.state.selectedDate = d;
+      App.state.viewYear = p[0];
+      App.state.viewMonth = p[1] - 1;
+      searchInput.value = '';
+      searchBox.classList.add('hidden');
+      App.saveState();
+      App.renderCalendar();
+      App.renderDayEvents();
+    });
+  }
+
+  // Family Expenses
+  const expForm = document.getElementById('expenseForm');
+  const expList = document.getElementById('expenseList');
+  if (expForm && expList) {
+    expForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('expTitle').value.trim();
+      const amount = parseFloat(document.getElementById('expAmount').value);
+      const payer = document.getElementById('expPayer').value;
+      if (!title || isNaN(amount)) return;
+      App.state.expenses = App.state.expenses || [];
+      App.state.expenses.unshift({ id: 'ex_' + Date.now(), title, amount, payer, date: App.TODAY_STR });
+      expForm.reset();
+      App.saveState();
+      App.renderExpenses();
+      App.showToast('已記低家庭支出');
+    });
+
+    expList.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-del-exp]');
+      if (!btn) return;
+      App.state.expenses = (App.state.expenses || []).filter(x => x.id !== btn.dataset.delExp);
+      App.saveState();
+      App.renderExpenses();
+    });
+  }
+
+  // Safe Range Clean inside Management Tab
+  let cleanArmed = false;
+  let cleanTimer = null;
+  const cleanForm = document.getElementById('rangeCleanForm');
+  const cleanBtn = document.getElementById('rangeCleanBtn');
+  if (cleanForm && cleanBtn) {
+    cleanForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const s = document.getElementById('cleanStart').value;
+      const en = document.getElementById('cleanEnd').value;
+      const ow = document.getElementById('cleanOwner').value;
+      if (!s || !en) return;
+      if (!cleanArmed) {
+        cleanArmed = true;
+        cleanBtn.textContent = '⚠️ 再撳確認清理';
+        if (cleanTimer) clearTimeout(cleanTimer);
+        cleanTimer = setTimeout(() => {
+          cleanArmed = false;
+          cleanBtn.textContent = '🗑️ 清理呢段日程';
+        }, 3500);
+        return;
+      }
+      cleanArmed = false;
+      cleanBtn.textContent = '🗑️ 清理呢段日程';
+      const before = App.state.events.length;
+      App.state.events = App.state.events.filter(ev => {
+        const inRange = ev.date >= s && ev.date <= en;
+        if (!inRange) return true;
+        if (ow === 'all') return false;
+        return ev.owner !== ow;
+      });
+      const removed = before - App.state.events.length;
+      App.saveState();
+      App.renderAll();
+      App.showToast(`已安全清理 ${removed} 項日程`);
+    });
+  }
 
   App.initModalEvents();
   App.renderAll();

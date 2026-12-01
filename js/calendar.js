@@ -169,7 +169,7 @@
             </button>
             <div style="min-width:0;flex:1;">
               <div class="event-meta">
-                <span class="event-time">${App.escapeHtml(ev.time)}</span>
+                <span class="event-time">${App.escapeHtml(ev.time)}${ev.endTime ? " - " + App.escapeHtml(ev.endTime) : ""}</span>
                 <span class="badge ${meta.pillCls}">${meta.label}</span>
                 ${ev.type === 'shift' ? '<span class="badge badge-shift">💼 上班表</span>' : ev.type === 'school' ? '<span class="badge badge-school">🎒 番學/活動</span>' : ''}
                 <span style="font-size:11px;color:var(--text-muted);">· ${addedByLabel}</span>

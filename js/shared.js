@@ -59,4 +59,35 @@
       `;
     }).join('');
   };
+
+  App.renderExpenses = function () {
+    const el = document.getElementById('expenseList');
+    const sumEl = document.getElementById('expenseSummaryText');
+    if (!el || !sumEl) return;
+    const list = App.state.expenses || [];
+    const total = list.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+    sumEl.textContent = `累計支出 $${total.toLocaleString('en-US', { maximumFractionDigits: 1 })}`;
+
+    if (list.length === 0) {
+      el.innerHTML = '<div class="empty-box" style="padding:16px;">暫時未有記帳紀錄</div>';
+      return;
+    }
+
+    el.innerHTML = list.map(ex => {
+      const meta = App.getOwnerMeta(ex.payer);
+      return `
+        <div class="glass-elevated" style="padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="min-width:0;flex:1;">
+            <p style="margin:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${App.escapeHtml(ex.title)}</p>
+            <p style="margin:2px 0 0;font-size:11px;color:var(--text-secondary);">${App.escapeHtml(ex.date || '')} · ${meta.label}</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <span style="font-size:13px;font-weight:800;color:#fbbf24;">$${Number(ex.amount).toFixed(0)}</span>
+            <button type="button" data-del-exp="${ex.id}" class="action-icon-btn" aria-label="刪除記帳">🗑️</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  };
+
 })(window.CoupleApp);

@@ -40,6 +40,10 @@ window.CoupleApp = window.CoupleApp || {};
     countdowns: [
       { id: 'cd_1', title: '結婚週年紀念日', date: '2026-12-20' },
       { id: 'cd_2', title: '聖誕節假期', date: '2026-12-25' }
+    ],
+    expenses: [
+      { id: 'ex_1', title: '買餸及水果', amount: 185, payer: 'wife', date: '2026-12-01' },
+      { id: 'ex_2', title: '仔仔游水班月費', amount: 680, payer: 'me', date: '2026-12-01' }
     ]
   };
 
@@ -54,7 +58,8 @@ window.CoupleApp = window.CoupleApp || {};
         theme: parsed.theme === 'light' ? 'light' : 'dark',
         events: Array.isArray(parsed.events) ? parsed.events : App.defaultState.events,
         todos: Array.isArray(parsed.todos) ? parsed.todos : App.defaultState.todos,
-        countdowns: Array.isArray(parsed.countdowns) ? parsed.countdowns : App.defaultState.countdowns
+        countdowns: Array.isArray(parsed.countdowns) ? parsed.countdowns : App.defaultState.countdowns,
+        expenses: Array.isArray(parsed.expenses) ? parsed.expenses : App.defaultState.expenses
       };
     } catch (e) {
       return JSON.parse(JSON.stringify(App.defaultState));
