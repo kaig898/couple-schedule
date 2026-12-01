@@ -7,649 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CoupleSync" />
   <title>CoupleSync — 我哋嘅日程表</title>
-  <style>
-    :root {
-      --bg-base: #09090b;
-      --bg-card: rgba(24, 24, 27, 0.78);
-      --bg-elevated: rgba(39, 39, 42, 0.78);
-      --bg-input: rgba(9, 9, 11, 0.55);
-      --border-subtle: rgba(255, 255, 255, 0.10);
-      --border-strong: rgba(255, 255, 255, 0.18);
-      --text-primary: #fafafa;
-      --text-secondary: #a1a1aa;
-      --text-muted: #71717a;
-      --accent-grad: linear-gradient(135deg, #6366f1, #f43f5e);
-    }
-    html.light-theme {
-      --bg-base: #f4f4f6;
-      --bg-card: rgba(255, 255, 255, 0.88);
-      --bg-elevated: rgba(244, 244, 245, 0.92);
-      --bg-input: rgba(255, 255, 255, 0.95);
-      --border-subtle: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.16);
-      --text-primary: #09090b;
-      --text-secondary: #52525b;
-      --text-muted: #71717a;
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang HK', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-      background-color: var(--bg-base);
-      color: var(--text-primary);
-      -webkit-tap-highlight-color: transparent;
-      overflow-x: hidden;
-    }
-    .ambient-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background:
-        radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.18), transparent 42%),
-        radial-gradient(circle at 88% 14%, rgba(244, 63, 94, 0.15), transparent 40%),
-        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.10), transparent 45%);
-    }
-    html.light-theme .ambient-bg {
-      background:
-        radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.10), transparent 42%),
-        radial-gradient(circle at 88% 14%, rgba(244, 63, 94, 0.09), transparent 40%),
-        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.07), transparent 45%);
-    }
-    button, input, select {
-      font-family: inherit;
-      color: inherit;
-    }
-    button {
-      cursor: pointer;
-      border: none;
-      background: none;
-    }
-    .hidden { display: none !important; }
-    .container {
-      width: 100%;
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 0 14px;
-    }
-    .glass-card {
-      background: var(--bg-card);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border-subtle);
-      border-radius: 22px;
-    }
-    .glass-elevated {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-    }
-
-    /* Header */
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: var(--bg-card);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 0;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-    .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      background: var(--accent-grad);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      flex-shrink: 0;
-      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.25);
-    }
-    .brand-title-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .brand-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-    }
-    .live-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.3);
-    }
-    .live-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #34d399;
-    }
-    .brand-sub {
-      margin: 2px 0 0;
-      font-size: 11px;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 12px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-secondary);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-    }
-    .role-switch {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px;
-      border-radius: 13px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      gap: 2px;
-    }
-    .role-btn {
-      padding: 5px 8px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: all 0.15s ease;
-    }
-    .role-btn.active-me {
-      background: #6366f1;
-      color: #fff;
-      font-weight: 700;
-    }
-    .role-btn.active-wife {
-      background: #f43f5e;
-      color: #fff;
-      font-weight: 700;
-    }
-    .primary-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 8px 12px;
-      border-radius: 13px;
-      background: var(--accent-grad);
-      color: #fff;
-      font-size: 12px;
-      font-weight: 700;
-      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.25);
-      white-space: nowrap;
-    }
-
-    /* Nav Tabs */
-    .nav-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 2px 0 10px;
-      scrollbar-width: none;
-    }
-    .nav-bar::-webkit-scrollbar { display: none; }
-    .nav-tab {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      border: 1px solid transparent;
-    }
-    .nav-tab.active {
-      color: var(--text-primary);
-      font-weight: 700;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(244, 63, 94, 0.20));
-      border-color: var(--border-strong);
-    }
-
-    /* Main Grid */
-    main.container {
-      position: relative;
-      z-index: 1;
-      padding-top: 16px;
-      padding-bottom: 72px;
-    }
-    .cal-layout {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-      align-items: start;
-    }
-    @media (min-width: 900px) {
-      .cal-layout {
-        grid-template-columns: 1.35fr 1fr;
-      }
-      .hide-mobile { display: inline !important; }
-    }
-    @media (max-width: 639px) {
-      .hide-mobile { display: none; }
-      .brand-sub { max-width: 150px; }
-    }
-
-    .card-pad { padding: 14px; }
-    @media (min-width: 640px) {
-      .card-pad { padding: 18px; }
-    }
-
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .section-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-    }
-    .section-sub {
-      margin: 2px 0 0;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-    .mini-btn {
-      padding: 5px 10px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-    }
-    .accent-pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 6px 11px;
-      border-radius: 11px;
-      font-size: 12px;
-      font-weight: 700;
-      background: rgba(99, 102, 241, 0.16);
-      color: #818cf8;
-      border: 1px solid rgba(99, 102, 241, 0.28);
-    }
-
-    /* Filter Chips */
-    .filter-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 12px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid var(--border-subtle);
-      scrollbar-width: none;
-    }
-    .filter-row::-webkit-scrollbar { display: none; }
-    .chip {
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-    }
-    .chip.active {
-      background: var(--accent-grad);
-      color: #fff;
-      border-color: transparent;
-      font-weight: 700;
-    }
-
-    /* Calendar Grid */
-    .weekdays-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      text-align: center;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-    .days-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 5px;
-    }
-    .day-cell {
-      min-height: 70px;
-      padding: 4px;
-      border-radius: 13px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      justify-content: flex-start;
-      text-align: left;
-      overflow: hidden;
-      min-width: 0;
-    }
-    @media (min-width: 640px) {
-      .day-cell { min-height: 88px; padding: 6px; border-radius: 15px; }
-    }
-    .day-cell.blank {
-      background: transparent;
-      border-color: transparent;
-      pointer-events: none;
-    }
-    .day-cell.today {
-      background: rgba(99, 102, 241, 0.12);
-      border-color: rgba(99, 102, 241, 0.45);
-    }
-    .day-cell.selected {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.26), rgba(244, 63, 94, 0.24));
-      border-color: #818cf8;
-      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.2);
-    }
-    .day-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 3px;
-      padding: 0 2px;
-    }
-    .day-num {
-      font-size: 11px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-    .day-cell.today .day-num { color: #818cf8; }
-    .day-more {
-      font-size: 9px;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
-    .day-pills {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      width: 100%;
-      min-width: 0;
-    }
-    .day-pill {
-      padding: 2px 4px;
-      border-radius: 5px;
-      font-size: 9px;
-      font-weight: 600;
-      line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      border: 1px solid transparent;
-    }
-    @media (min-width: 640px) {
-      .day-pill { font-size: 10px; padding: 2px 5px; }
-    }
-    .pill-me { background: rgba(99, 102, 241, 0.22); color: #a5b4fc; border-color: rgba(99, 102, 241, 0.35); }
-    .pill-wife { background: rgba(244, 63, 94, 0.22); color: #fda4af; border-color: rgba(244, 63, 94, 0.35); }
-    .pill-both { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
-    html.light-theme .pill-me { color: #4338ca; }
-    html.light-theme .pill-wife { color: #be123c; }
-    html.light-theme .pill-both { color: #047857; }
-
-    .cal-legend {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-subtle);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 11px;
-      color: var(--text-secondary);
-    }
-    .legend-items { display: flex; align-items: center; gap: 12px; }
-    .legend-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      margin-right: 4px;
-    }
-
-    /* Event Cards */
-    .events-list { display: flex; flex-direction: column; gap: 10px; }
-    .event-card {
-      padding: 12px;
-      border-radius: 16px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-left-width: 4px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .border-me { border-left-color: #6366f1; }
-    .border-wife { border-left-color: #f43f5e; }
-    .border-both { border-left-color: #10b981; }
-    .event-card.done { opacity: 0.55; }
-    .event-main { display: flex; align-items: flex-start; gap: 10px; min-width: 0; flex: 1; }
-    .check-box {
-      width: 20px;
-      height: 20px;
-      margin-top: 2px;
-      border-radius: 7px;
-      border: 1.5px solid var(--border-strong);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      color: #fff;
-    }
-    .check-box.checked { background: #10b981; border-color: #10b981; }
-    .event-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
-    .event-time { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .badge {
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      border: 1px solid transparent;
-    }
-    .badge-shift {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fbbf24;
-      border-color: rgba(245, 158, 11, 0.3);
-    }
-    html.light-theme .badge-shift { color: #b45309; }
-    .event-title { margin: 0; font-size: 14px; font-weight: 700; }
-    .event-title.done-text { text-decoration: line-through; }
-    .event-loc { margin: 3px 0 0; font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 4px; }
-    .event-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .action-icon-btn {
-      padding: 6px;
-      border-radius: 10px;
-      color: var(--text-secondary);
-    }
-    .empty-box {
-      text-align: center;
-      padding: 28px 16px;
-      border-radius: 16px;
-      background: var(--bg-elevated);
-      border: 1px dashed var(--border-strong);
-      font-size: 13px;
-      color: var(--text-secondary);
-    }
-
-    /* Week Grid */
-    .week-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-    @media (min-width: 700px) {
-      .week-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (min-width: 1000px) {
-      .week-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-    .week-card {
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .week-card.today-ring { box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.55); }
-
-    /* Shared Lists Grid */
-    .shared-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-    }
-    @media (min-width: 900px) {
-      .shared-grid { grid-template-columns: 5fr 7fr; }
-    }
-    .form-input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      font-size: 13px;
-      outline: none;
-    }
-    .form-input:focus { border-color: #6366f1; }
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--bg-elevated);
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #6366f1, #10b981);
-      transition: width 0.25s ease;
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(6px);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 0;
-    }
-    @media (min-width: 640px) {
-      .modal-backdrop { align-items: center; padding: 16px; }
-    }
-    .modal-box {
-      width: 100%;
-      max-width: 440px;
-      border-radius: 24px 24px 0 0;
-      overflow: hidden;
-    }
-    @media (min-width: 640px) {
-      .modal-box { border-radius: 24px; }
-    }
-    .modal-head {
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .modal-body {
-      padding: 16px 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .seg-btn {
-      padding: 8px 6px;
-      border-radius: 11px;
-      border: 1px solid var(--border-subtle);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      text-align: center;
-    }
-    .seg-btn.active-indigo { border-color: #6366f1; background: rgba(99, 102, 241, 0.2); color: #818cf8; font-weight: 700; }
-    .seg-btn.active-rose { border-color: #f43f5e; background: rgba(244, 63, 94, 0.2); color: #fb7185; font-weight: 700; }
-    .seg-btn.active-emerald { border-color: #10b981; background: rgba(16, 185, 129, 0.2); color: #34d399; font-weight: 700; }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 60;
-      padding: 10px 16px;
-      border-radius: 14px;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    }
-  </style>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div class="ambient-bg"></div>
@@ -690,33 +48,19 @@
 
       <!-- Segmented Pill Navigation -->
       <nav class="nav-bar">
-        <button type="button" data-tab="calendar" class="nav-tab">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-          <span>月曆與日程</span>
-        </button>
-        <button type="button" data-tab="week" class="nav-tab">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
-          <span>本週夾時間</span>
-        </button>
-        <button type="button" data-tab="shared" class="nav-tab">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <span>共同清單與倒數</span>
-        </button>
-        <button type="button" data-tab="sync" class="nav-tab">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>
-          <span>備份與部署</span>
-        </button>
+        <button type="button" data-tab="calendar" class="nav-tab"><span>📅 月曆</span></button>
+        <button type="button" data-tab="week" class="nav-tab"><span>🗓️ 本週</span></button>
+        <button type="button" data-tab="shared" class="nav-tab"><span>✅ 清單倒數</span></button>
+        <button type="button" data-tab="sync" class="nav-tab"><span>⚙️ 備份</span></button>
       </nav>
     </div>
   </header>
 
   <!-- Main Content -->
   <main class="container">
-
     <!-- TAB 1: CALENDAR & DAILY AGENDA -->
     <section id="tab-calendar" class="tab-panel">
       <div class="cal-layout">
-        <!-- Calendar Grid -->
         <div class="glass-card card-pad">
           <div class="section-head">
             <div style="display:flex;align-items:center;gap:8px;">
@@ -733,7 +77,6 @@
             </div>
           </div>
 
-          <!-- Calendar View Filter -->
           <div class="filter-row">
             <button type="button" data-cal-filter="all" class="cal-filter-chip chip">全部</button>
             <button type="button" data-cal-filter="me" class="cal-filter-chip chip">👨🏻 只睇我</button>
@@ -742,15 +85,11 @@
             <button type="button" data-cal-filter="shift" class="cal-filter-chip chip">💼 只睇上班表</button>
           </div>
 
-          <!-- Weekday Headers -->
           <div class="weekdays-grid">
             <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
           </div>
-
-          <!-- Days Grid -->
           <div id="calendarGrid" class="days-grid"></div>
 
-          <!-- Legend -->
           <div class="cal-legend">
             <div class="legend-items">
               <span><span class="legend-dot" style="background:#818cf8;"></span>我（老公）</span>
@@ -761,7 +100,6 @@
           </div>
         </div>
 
-        <!-- Selected Day Agenda -->
         <div class="glass-card card-pad">
           <div class="section-head">
             <div>
@@ -801,14 +139,12 @@
           </div>
         </div>
       </div>
-
       <div id="weekAgendaContainer" class="week-grid"></div>
     </section>
 
     <!-- TAB 3: SHARED LISTS & COUNTDOWNS -->
     <section id="tab-shared" class="tab-panel hidden">
       <div class="shared-grid">
-        <!-- Countdowns -->
         <div class="glass-card card-pad" style="display:flex;flex-direction:column;gap:14px;">
           <div class="section-head" style="margin-bottom:0;">
             <div>
@@ -817,7 +153,6 @@
             </div>
             <button id="toggleCountdownFormBtn" type="button" class="accent-pill-btn" style="background:rgba(244,63,94,0.16);color:#fb7185;border-color:rgba(244,63,94,0.28);">+ 新增</button>
           </div>
-
           <form id="countdownForm" class="hidden glass-elevated" style="padding:12px;display:flex;flex-direction:column;gap:8px;">
             <input id="cdTitle" type="text" placeholder="例如：結婚週年紀念 / 日本旅行" class="form-input" required />
             <div style="display:flex;gap:8px;">
@@ -825,21 +160,17 @@
               <button type="submit" class="primary-btn" style="background:#f43f5e;">儲存</button>
             </div>
           </form>
-
           <div id="countdownList" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
 
-        <!-- Shared To-Do -->
         <div class="glass-card card-pad" style="display:flex;flex-direction:column;gap:14px;">
           <div>
             <h2 class="section-title">共同待辦 / 買餸家務清單</h2>
             <p class="section-sub" id="todoProgressText">已完成 0 / 0 項</p>
           </div>
-
           <div class="progress-track">
             <div id="todoProgressBar" class="progress-fill" style="width:0%"></div>
           </div>
-
           <form id="todoForm" style="display:flex;flex-wrap:wrap;gap:8px;">
             <input id="todoInput" type="text" placeholder="輸入待辦事項（例如：買牛奶、交水電費）" class="form-input" style="flex:1;min-width:160px;" required />
             <select id="todoAssignee" class="form-input" style="width:auto;font-weight:600;">
@@ -849,7 +180,6 @@
             </select>
             <button type="submit" class="primary-btn">加入</button>
           </form>
-
           <div id="todoList" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
       </div>
@@ -859,29 +189,24 @@
     <section id="tab-sync" class="tab-panel hidden">
       <div class="glass-card card-pad" style="display:flex;flex-direction:column;gap:16px;">
         <div>
-          <h2 class="section-title">點樣放上自己 Server 俾兩部 iPhone 同步？</h2>
+          <h2 class="section-title">模組化架構 & 雙人同步準備</h2>
           <p class="section-sub" style="margin-top:8px;line-height:1.6;">
-            請注意：如果直接喺微信入面點開本地 HTML 檔案，微信內建預覽器會封鎖程式運行；將呢個檔案放上你台 Server，經 <strong>Tailscale Funnel</strong> 或 <strong>GitHub Pages</strong> 出成 <code>https://</code> 網址，再喺 iPhone Safari 打開或「加入主畫面」就完全流暢正常。
+            呢套程式已經拆分為獨立模組（<code>css/style.css</code> + <code>js/*.js</code>）。日後要接駁你台 Server 或 Supabase 做雙人即時同步，只需要修改 <code>js/state.js</code>；要加新功能只需新增獨立 JS 模組，完全唔會影響現有頁面。
           </p>
         </div>
-
         <div class="grid-2">
-          <button id="exportJsonBtn" type="button" class="primary-btn" style="justify-content:center;padding:12px;">
-            匯出全部日程備份 (JSON)
-          </button>
+          <button id="exportJsonBtn" type="button" class="primary-btn" style="justify-content:center;padding:12px;">匯出全部日程備份 (JSON)</button>
           <label class="mini-btn" style="display:flex;align-items:center;justify-content:center;padding:12px;cursor:pointer;color:var(--text-primary);">
             <span>匯入備份檔案 (JSON)</span>
             <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
           </label>
         </div>
-
         <div style="padding-top:12px;border-top:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
           <span class="section-sub">想重新試玩預設資料？</span>
           <button id="resetDemoBtn" type="button" class="mini-btn" style="color:#fb7185;border-color:rgba(244,63,94,0.3);">重設為範例日程</button>
         </div>
       </div>
     </section>
-
   </main>
 
   <!-- Add / Edit Event Modal -->
@@ -891,10 +216,8 @@
         <h3 id="modalTitle" class="section-title">新增日程</h3>
         <button id="closeModalBtn" type="button" class="icon-btn" aria-label="關閉">✕</button>
       </div>
-
       <form id="eventForm" class="modal-body">
         <input type="hidden" id="editEventId" value="" />
-
         <div class="grid-2">
           <div>
             <label class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">類型</label>
@@ -912,7 +235,6 @@
             </div>
           </div>
         </div>
-
         <div id="shiftPresetsBox" class="hidden">
           <label class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">快捷揀班次</label>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
@@ -922,12 +244,10 @@
             <button type="button" data-shift-preset="休息 OFF" data-shift-time="00:00" class="shift-preset-btn mini-btn" style="color:#34d399;">🛌 休息 OFF</button>
           </div>
         </div>
-
         <div>
           <label for="evTitle" class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">日程標題</label>
           <input id="evTitle" type="text" placeholder="例如：放工一齊食飯 / 早班 09-18" class="form-input" required />
         </div>
-
         <div class="grid-2">
           <div>
             <label for="evDate" class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">日期</label>
@@ -938,12 +258,10 @@
             <input id="evTime" type="time" value="19:00" class="form-input" required />
           </div>
         </div>
-
         <div>
           <label for="evLocation" class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">地點 / 備註（選填）</label>
           <input id="evLocation" type="text" placeholder="例如：氹仔舊城區 / 記得帶文件" class="form-input" />
         </div>
-
         <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:6px;">
           <button id="cancelModalBtn" type="button" class="mini-btn" style="padding:10px 16px;">取消</button>
           <button type="submit" class="primary-btn" style="padding:10px 18px;">儲存日程</button>
@@ -955,700 +273,12 @@
   <!-- Toast Notification -->
   <div id="toast" class="glass-card toast hidden"></div>
 
-  <script>
-    (function () {
-      const STORAGE_KEY = 'couple_schedule_v1_data';
-      const TODAY_STR = '2026-12-01';
-
-      const defaultState = {
-        theme: 'dark',
-        currentRole: 'me',
-        activeTab: 'calendar',
-        viewYear: 2026,
-        viewMonth: 11,
-        selectedDate: TODAY_STR,
-        calendarFilter: 'all',
-        filterOwner: 'all',
-        weekAnchorDate: TODAY_STR,
-        events: [
-          { id: 'sh_1', title: '早班 09-18', date: '2026-12-01', time: '09:00', owner: 'me', type: 'shift', addedBy: 'me', location: '公司', done: false },
-          { id: 'sh_2', title: '中班 14-22', date: '2026-12-01', time: '14:00', owner: 'wife', type: 'shift', addedBy: 'wife', location: '門市', done: false },
-          { id: 'sh_3', title: '早班 09-18', date: '2026-12-02', time: '09:00', owner: 'me', type: 'shift', addedBy: 'me', location: '公司', done: false },
-          { id: 'sh_4', title: '休息 OFF', date: '2026-12-02', time: '00:00', owner: 'wife', type: 'shift', addedBy: 'wife', location: '', done: false },
-          { id: 'sh_5', title: '夜班 22-06', date: '2026-12-03', time: '22:00', owner: 'me', type: 'shift', addedBy: 'me', location: '公司', done: false },
-          { id: 'ev_1', title: '公司週會', date: '2026-12-01', time: '10:30', owner: 'me', type: 'event', addedBy: 'me', location: '辦公室', done: true },
-          { id: 'ev_2', title: '做運動 / 瑜伽班', date: '2026-12-01', time: '18:30', owner: 'wife', type: 'event', addedBy: 'wife', location: '會所二樓', done: false },
-          { id: 'ev_3', title: '一齊食晚飯慶祝', date: '2026-12-01', time: '20:00', owner: 'both', type: 'event', addedBy: 'me', location: '葡國餐廳', done: false },
-          { id: 'ev_4', title: '陪老婆去睇牙醫', date: '2026-12-03', time: '15:00', owner: 'both', type: 'event', addedBy: 'wife', location: '皇朝區診所', done: false },
-          { id: 'ev_5', title: '收工買生日蛋糕', date: '2026-12-04', time: '18:15', owner: 'me', type: 'event', addedBy: 'wife', location: '路氹餅店', done: false },
-          { id: 'ev_6', title: '週末行山 + 飲早茶', date: '2026-12-05', time: '09:30', owner: 'both', type: 'event', addedBy: 'me', location: '大潭山郊野公園', done: false }
-        ],
-        todos: [
-          { id: 'td_1', text: '買鮮奶同雞蛋', assignee: 'me', done: false },
-          { id: 'td_2', text: '交今個月水電費', assignee: 'wife', done: true },
-          { id: 'td_3', text: '夾聖誕節去邊度食飯', assignee: 'both', done: false }
-        ],
-        countdowns: [
-          { id: 'cd_1', title: '結婚週年紀念日', date: '2026-12-20' },
-          { id: 'cd_2', title: '聖誕節假期', date: '2026-12-25' }
-        ]
-      };
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return JSON.parse(JSON.stringify(defaultState));
-          const parsed = JSON.parse(raw);
-          return {
-            ...JSON.parse(JSON.stringify(defaultState)),
-            ...parsed,
-            theme: parsed.theme === 'light' ? 'light' : 'dark',
-            events: Array.isArray(parsed.events) ? parsed.events : defaultState.events,
-            todos: Array.isArray(parsed.todos) ? parsed.todos : defaultState.todos,
-            countdowns: Array.isArray(parsed.countdowns) ? parsed.countdowns : defaultState.countdowns
-          };
-        } catch (e) {
-          return JSON.parse(JSON.stringify(defaultState));
-        }
-      }
-
-      function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {}
-      }
-
-      let state = loadState();
-      let modalOwner = 'both';
-      let modalType = 'event';
-      let toastTimer = null;
-
-      function applyTheme() {
-        const htmlEl = document.documentElement;
-        if (state.theme === 'light') {
-          htmlEl.classList.add('light-theme');
-          htmlEl.classList.remove('dark');
-        } else {
-          htmlEl.classList.remove('light-theme');
-          htmlEl.classList.add('dark');
-        }
-      }
-
-      function showToast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.remove('hidden');
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
-      }
-
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      function formatDisplayDate(dateStr) {
-        const p = dateStr.split('-').map(Number);
-        const d = new Date(p[0], p[1] - 1, p[2]);
-        const w = ['日', '一', '二', '三', '四', '五', '六'];
-        return `${p[1]}月${p[2]}日（星期${w[d.getDay()]}）`;
-      }
-
-      function getOwnerMeta(owner) {
-        if (owner === 'me') return { label: '👨🏻 我', pillCls: 'pill-me', borderCls: 'border-me' };
-        if (owner === 'wife') return { label: '👩🏻 老婆', pillCls: 'pill-wife', borderCls: 'border-wife' };
-        return { label: '💑 一齊', pillCls: 'pill-both', borderCls: 'border-both' };
-      }
-
-      function renderRoleSwitcher() {
-        const btnMe = document.getElementById('roleBtnMe');
-        const btnWife = document.getElementById('roleBtnWife');
-        btnMe.className = 'role-btn' + (state.currentRole === 'me' ? ' active-me' : '');
-        btnWife.className = 'role-btn' + (state.currentRole === 'wife' ? ' active-wife' : '');
-      }
-
-      function renderTabs() {
-        document.querySelectorAll('.nav-tab').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
-        });
-        document.querySelectorAll('.tab-panel').forEach(panel => {
-          panel.classList.toggle('hidden', panel.id !== `tab-${state.activeTab}`);
-        });
-      }
-
-      function filterByCalendarMode(eventsList) {
-        const mode = state.calendarFilter || 'all';
-        if (mode === 'all') return eventsList;
-        if (mode === 'shift') return eventsList.filter(e => e.type === 'shift');
-        return eventsList.filter(e => e.owner === mode);
-      }
-
-      function renderCalendar() {
-        document.getElementById('calendarMonthTitle').textContent = `${state.viewYear}年 ${state.viewMonth + 1}月`;
-
-        document.querySelectorAll('.cal-filter-chip').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.calFilter === (state.calendarFilter || 'all'));
-        });
-
-        const grid = document.getElementById('calendarGrid');
-        grid.innerHTML = '';
-
-        const firstDay = new Date(state.viewYear, state.viewMonth, 1).getDay();
-        const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
-
-        for (let i = 0; i < firstDay; i++) {
-          const blank = document.createElement('div');
-          blank.className = 'day-cell blank';
-          grid.appendChild(blank);
-        }
-
-        for (let day = 1; day <= daysInMonth; day++) {
-          const dateStr = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-          const dayEvents = filterByCalendarMode(
-            state.events.filter(e => e.date === dateStr)
-          ).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-          const isSelected = state.selectedDate === dateStr;
-          const isToday = TODAY_STR === dateStr;
-
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'day-cell' + (isSelected ? ' selected' : isToday ? ' today' : '');
-
-          const topRow = document.createElement('div');
-          topRow.className = 'day-top';
-          const numSpan = document.createElement('span');
-          numSpan.className = 'day-num';
-          numSpan.textContent = day;
-          topRow.appendChild(numSpan);
-
-          if (dayEvents.length > 2) {
-            const more = document.createElement('span');
-            more.className = 'day-more';
-            more.textContent = `+${dayEvents.length - 2}`;
-            topRow.appendChild(more);
-          }
-          btn.appendChild(topRow);
-
-          const pillsWrap = document.createElement('div');
-          pillsWrap.className = 'day-pills';
-          dayEvents.slice(0, 2).forEach(ev => {
-            const meta = getOwnerMeta(ev.owner);
-            const pill = document.createElement('div');
-            pill.className = `day-pill ${meta.pillCls}`;
-            pill.textContent = (ev.type === 'shift' ? '💼 ' : '') + ev.title;
-            pillsWrap.appendChild(pill);
-          });
-          btn.appendChild(pillsWrap);
-
-          btn.addEventListener('click', () => {
-            state.selectedDate = dateStr;
-            saveState();
-            renderCalendar();
-            renderDayEvents();
-          });
-
-          grid.appendChild(btn);
-        }
-      }
-
-      function renderDayEvents() {
-        document.getElementById('selectedDateHeading').textContent = formatDisplayDate(state.selectedDate);
-
-        document.querySelectorAll('.filter-chip').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.filter === state.filterOwner);
-        });
-
-        const listEl = document.getElementById('dayEventsList');
-        let filtered = state.events
-          .filter(e => e.date === state.selectedDate)
-          .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-
-        if (state.filterOwner !== 'all') {
-          filtered = filtered.filter(e => e.owner === state.filterOwner);
-        }
-
-        if (filtered.length === 0) {
-          listEl.innerHTML = `<div class="empty-box">呢日暫時未有日程，撳右上角「加呢日」安排活動啦</div>`;
-          return;
-        }
-
-        listEl.innerHTML = filtered.map(ev => {
-          const meta = getOwnerMeta(ev.owner);
-          const addedByLabel = ev.addedBy === 'wife' ? '老婆加入' : '我加入';
-          return `
-            <div class="event-card ${meta.borderCls} ${ev.done ? 'done' : ''}">
-              <div class="event-main">
-                <button type="button" data-action="toggle-done" data-id="${ev.id}" class="check-box ${ev.done ? 'checked' : ''}" aria-label="標記完成">
-                  ${ev.done ? '✓' : ''}
-                </button>
-                <div style="min-width:0;flex:1;">
-                  <div class="event-meta">
-                    <span class="event-time">${escapeHtml(ev.time)}</span>
-                    <span class="badge ${meta.pillCls}">${meta.label}</span>
-                    ${ev.type === 'shift' ? '<span class="badge badge-shift">💼 上班表</span>' : ''}
-                    <span style="font-size:11px;color:var(--text-muted);">· ${addedByLabel}</span>
-                  </div>
-                  <p class="event-title ${ev.done ? 'done-text' : ''}">${escapeHtml(ev.title)}</p>
-                  ${ev.location ? `<p class="event-loc">📍 ${escapeHtml(ev.location)}</p>` : ''}
-                </div>
-              </div>
-              <div class="event-actions">
-                <button type="button" data-action="edit" data-id="${ev.id}" class="action-icon-btn" aria-label="編輯">✏️</button>
-                <button type="button" data-action="delete" data-id="${ev.id}" class="action-icon-btn" aria-label="刪除">🗑️</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      function renderWeekView() {
-        const parts = state.weekAnchorDate.split('-').map(Number);
-        const anchor = new Date(parts[0], parts[1] - 1, parts[2]);
-        const startOfWeek = new Date(anchor);
-        startOfWeek.setDate(anchor.getDate() - anchor.getDay());
-        const endOfWeek = new Date(startOfWeek);
-        endOfWeek.setDate(startOfWeek.getDate() + 6);
-
-        document.getElementById('weekRangeLabel').textContent =
-          `${startOfWeek.getFullYear()}年${startOfWeek.getMonth() + 1}月${startOfWeek.getDate()}日 – ${endOfWeek.getMonth() + 1}月${endOfWeek.getDate()}日`;
-
-        const container = document.getElementById('weekAgendaContainer');
-        const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-        let html = '';
-
-        for (let i = 0; i < 7; i++) {
-          const cur = new Date(startOfWeek);
-          cur.setDate(startOfWeek.getDate() + i);
-          const dateStr = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
-          const evs = state.events.filter(e => e.date === dateStr).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-          const isToday = dateStr === TODAY_STR;
-
-          html += `
-            <div class="glass-card week-card ${isToday ? 'today-ring' : ''}">
-              <div>
-                <div class="section-head" style="padding-bottom:8px;border-bottom:1px solid var(--border-subtle);">
-                  <div>
-                    <span style="font-size:14px;font-weight:800;">${cur.getMonth() + 1}月${cur.getDate()}日</span>
-                    <span style="font-size:12px;color:var(--text-secondary);margin-left:4px;">${weekdays[i]}</span>
-                  </div>
-                  ${isToday ? '<span class="badge pill-me">今日</span>' : ''}
-                </div>
-                ${evs.length === 0
-                  ? '<p style="font-size:12px;color:var(--text-muted);margin:8px 0;">全日空檔，可以約會 💑</p>'
-                  : `<div style="display:flex;flex-direction:column;gap:6px;">${evs.map(ev => {
-                      const meta = getOwnerMeta(ev.owner);
-                      return `
-                        <div class="glass-elevated ${meta.borderCls}" style="padding:8px 10px;border-left-width:4px;">
-                          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--text-secondary);">
-                            <span>${escapeHtml(ev.time)}</span>
-                            <span>${meta.label}</span>
-                          </div>
-                          <p style="margin:3px 0 0;font-size:12px;font-weight:700;">${ev.type === 'shift' ? '💼 ' : ''}${escapeHtml(ev.title)}</p>
-                        </div>
-                      `;
-                    }).join('')}</div>`
-                }
-              </div>
-              <button type="button" data-week-add="${dateStr}" class="mini-btn" style="width:100%;padding:8px;">+ 新增呢日日程</button>
-            </div>
-          `;
-        }
-        container.innerHTML = html;
-      }
-
-      function renderCountdowns() {
-        const el = document.getElementById('countdownList');
-        const todayParts = TODAY_STR.split('-').map(Number);
-        const todayMs = new Date(todayParts[0], todayParts[1] - 1, todayParts[2]).getTime();
-
-        if (state.countdowns.length === 0) {
-          el.innerHTML = '<div class="empty-box">暫時未有倒數日</div>';
-          return;
-        }
-
-        el.innerHTML = state.countdowns.map(cd => {
-          const p = cd.date.split('-').map(Number);
-          const targetMs = new Date(p[0], p[1] - 1, p[2]).getTime();
-          const diffDays = Math.round((targetMs - todayMs) / (1000 * 60 * 60 * 24));
-          const badge = diffDays > 0 ? `仲有 ${diffDays} 日` : diffDays === 0 ? '就係今日！' : `已過 ${Math.abs(diffDays)} 日`;
-          return `
-            <div class="glass-elevated" style="padding:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-color:rgba(244,63,94,0.25);">
-              <div>
-                <p style="margin:0;font-size:14px;font-weight:700;">${escapeHtml(cd.title)}</p>
-                <p style="margin:2px 0 0;font-size:12px;color:var(--text-secondary);">${escapeHtml(cd.date)}</p>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <span class="badge pill-wife">${badge}</span>
-                <button type="button" data-del-cd="${cd.id}" class="action-icon-btn" aria-label="刪除倒數日">✕</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      function renderTodos() {
-        const el = document.getElementById('todoList');
-        const total = state.todos.length;
-        const doneCount = state.todos.filter(t => t.done).length;
-        const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
-
-        document.getElementById('todoProgressText').textContent = `已完成 ${doneCount} / ${total} 項 (${pct}%)`;
-        document.getElementById('todoProgressBar').style.width = `${pct}%`;
-
-        if (total === 0) {
-          el.innerHTML = '<div class="empty-box">暫時未有待辦事項</div>';
-          return;
-        }
-
-        el.innerHTML = state.todos.map(td => {
-          const meta = getOwnerMeta(td.assignee);
-          return `
-            <div class="glass-elevated" style="padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-                <button type="button" data-toggle-todo="${td.id}" class="check-box ${td.done ? 'checked' : ''}">${td.done ? '✓' : ''}</button>
-                <span style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${td.done ? 'text-decoration:line-through;opacity:0.5;' : ''}">${escapeHtml(td.text)}</span>
-              </div>
-              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-                <span class="badge ${meta.pillCls}">${meta.label}</span>
-                <button type="button" data-del-todo="${td.id}" class="action-icon-btn" aria-label="刪除待辦">🗑️</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      function renderAll() {
-        applyTheme();
-        renderRoleSwitcher();
-        renderTabs();
-        renderCalendar();
-        renderDayEvents();
-        renderWeekView();
-        renderCountdowns();
-        renderTodos();
-      }
-
-      function updateModalOwnerButtons() {
-        document.querySelectorAll('.owner-select-btn').forEach(btn => {
-          const ow = btn.dataset.owner;
-          btn.className = 'owner-select-btn seg-btn';
-          if (ow === modalOwner) {
-            btn.classList.add(ow === 'me' ? 'active-indigo' : ow === 'wife' ? 'active-rose' : 'active-emerald');
-          }
-        });
-      }
-
-      function updateModalTypeButtons() {
-        document.querySelectorAll('.type-select-btn').forEach(btn => {
-          btn.className = 'type-select-btn seg-btn' + (btn.dataset.evType === modalType ? ' active-indigo' : '');
-        });
-        document.getElementById('shiftPresetsBox').classList.toggle('hidden', modalType !== 'shift');
-      }
-
-      function openEventModal(editId, presetDate) {
-        const modal = document.getElementById('eventModal');
-        const form = document.getElementById('eventForm');
-        form.reset();
-
-        if (editId) {
-          const ev = state.events.find(e => e.id === editId);
-          if (!ev) return;
-          document.getElementById('modalTitle').textContent = '編輯日程';
-          document.getElementById('editEventId').value = ev.id;
-          document.getElementById('evTitle').value = ev.title;
-          document.getElementById('evDate').value = ev.date;
-          document.getElementById('evTime').value = ev.time;
-          document.getElementById('evLocation').value = ev.location || '';
-          modalOwner = ev.owner;
-          modalType = ev.type || 'event';
-        } else {
-          document.getElementById('modalTitle').textContent = `新增日程（以${state.currentRole === 'me' ? '我' : '老婆'}身份）`;
-          document.getElementById('editEventId').value = '';
-          document.getElementById('evDate').value = presetDate || state.selectedDate;
-          document.getElementById('evTime').value = '19:00';
-          modalOwner = state.currentRole;
-          modalType = state.calendarFilter === 'shift' ? 'shift' : 'event';
-        }
-        updateModalOwnerButtons();
-        updateModalTypeButtons();
-        modal.classList.remove('hidden');
-      }
-
-      function closeEventModal() {
-        document.getElementById('eventModal').classList.add('hidden');
-      }
-
-      document.getElementById('themeToggleBtn').addEventListener('click', () => {
-        state.theme = state.theme === 'dark' ? 'light' : 'dark';
-        saveState();
-        applyTheme();
-        showToast(state.theme === 'dark' ? '已切換為現代深色模式' : '已切換為極簡淺色模式');
-      });
-
-      document.getElementById('roleBtnMe').addEventListener('click', () => {
-        state.currentRole = 'me';
-        saveState();
-        renderRoleSwitcher();
-        showToast('已切換為：👨🏻 我（老公）視角');
-      });
-
-      document.getElementById('roleBtnWife').addEventListener('click', () => {
-        state.currentRole = 'wife';
-        saveState();
-        renderRoleSwitcher();
-        showToast('已切換為：👩🏻 老婆視角');
-      });
-
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.activeTab = btn.dataset.tab;
-          saveState();
-          renderTabs();
-        });
-      });
-
-      document.getElementById('prevMonthBtn').addEventListener('click', () => {
-        state.viewMonth -= 1;
-        if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear -= 1; }
-        saveState();
-        renderCalendar();
-      });
-
-      document.getElementById('nextMonthBtn').addEventListener('click', () => {
-        state.viewMonth += 1;
-        if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear += 1; }
-        saveState();
-        renderCalendar();
-      });
-
-      document.getElementById('goTodayBtn').addEventListener('click', () => {
-        state.viewYear = 2026;
-        state.viewMonth = 11;
-        state.selectedDate = TODAY_STR;
-        saveState();
-        renderCalendar();
-        renderDayEvents();
-      });
-
-      document.querySelectorAll('.cal-filter-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.calendarFilter = btn.dataset.calFilter;
-          saveState();
-          renderCalendar();
-        });
-      });
-
-      document.querySelectorAll('.filter-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.filterOwner = btn.dataset.filter;
-          saveState();
-          renderDayEvents();
-        });
-      });
-
-      document.getElementById('openAddModalBtn').addEventListener('click', () => openEventModal(null, state.selectedDate));
-      document.getElementById('addForSelectedDayBtn').addEventListener('click', () => openEventModal(null, state.selectedDate));
-      document.getElementById('closeModalBtn').addEventListener('click', closeEventModal);
-      document.getElementById('cancelModalBtn').addEventListener('click', closeEventModal);
-
-      document.querySelectorAll('.owner-select-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          modalOwner = btn.dataset.owner;
-          updateModalOwnerButtons();
-        });
-      });
-
-      document.querySelectorAll('.type-select-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          modalType = btn.dataset.evType;
-          updateModalTypeButtons();
-        });
-      });
-
-      document.querySelectorAll('.shift-preset-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById('evTitle').value = btn.dataset.shiftPreset;
-          document.getElementById('evTime').value = btn.dataset.shiftTime;
-        });
-      });
-
-      document.getElementById('eventForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const editId = document.getElementById('editEventId').value;
-        const title = document.getElementById('evTitle').value.trim();
-        const date = document.getElementById('evDate').value;
-        const time = document.getElementById('evTime').value;
-        const location = document.getElementById('evLocation').value.trim();
-        if (!title || !date) return;
-
-        if (editId) {
-          const idx = state.events.findIndex(x => x.id === editId);
-          if (idx !== -1) state.events[idx] = { ...state.events[idx], title, date, time, location, owner: modalOwner, type: modalType };
-          showToast('已更新日程');
-        } else {
-          state.events.push({ id: 'ev_' + Date.now(), title, date, time, location, owner: modalOwner, type: modalType, addedBy: state.currentRole, done: false });
-          showToast('已新增日程');
-        }
-
-        state.selectedDate = date;
-        const p = date.split('-').map(Number);
-        state.viewYear = p[0];
-        state.viewMonth = p[1] - 1;
-        saveState();
-        closeEventModal();
-        renderAll();
-      });
-
-      document.getElementById('dayEventsList').addEventListener('click', e => {
-        const btn = e.target.closest('button[data-action]');
-        if (!btn) return;
-        const id = btn.dataset.id;
-        const action = btn.dataset.action;
-
-        if (action === 'toggle-done') {
-          const ev = state.events.find(x => x.id === id);
-          if (ev) ev.done = !ev.done;
-          saveState();
-          renderDayEvents();
-          renderWeekView();
-        } else if (action === 'edit') {
-          openEventModal(id);
-        } else if (action === 'delete') {
-          state.events = state.events.filter(x => x.id !== id);
-          saveState();
-          renderAll();
-          showToast('已刪除日程');
-        }
-      });
-
-      document.getElementById('weekAgendaContainer').addEventListener('click', e => {
-        const btn = e.target.closest('button[data-week-add]');
-        if (!btn) return;
-        openEventModal(null, btn.dataset.weekAdd);
-      });
-
-      document.getElementById('prevWeekBtn').addEventListener('click', () => {
-        const p = state.weekAnchorDate.split('-').map(Number);
-        const d = new Date(p[0], p[1] - 1, p[2] - 7);
-        state.weekAnchorDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        saveState();
-        renderWeekView();
-      });
-
-      document.getElementById('nextWeekBtn').addEventListener('click', () => {
-        const p = state.weekAnchorDate.split('-').map(Number);
-        const d = new Date(p[0], p[1] - 1, p[2] + 7);
-        state.weekAnchorDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        saveState();
-        renderWeekView();
-      });
-
-      document.getElementById('thisWeekBtn').addEventListener('click', () => {
-        state.weekAnchorDate = TODAY_STR;
-        saveState();
-        renderWeekView();
-      });
-
-      document.getElementById('toggleCountdownFormBtn').addEventListener('click', () => {
-        document.getElementById('countdownForm').classList.toggle('hidden');
-      });
-
-      document.getElementById('countdownForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const title = document.getElementById('cdTitle').value.trim();
-        const date = document.getElementById('cdDate').value;
-        if (!title || !date) return;
-        state.countdowns.push({ id: 'cd_' + Date.now(), title, date });
-        e.target.reset();
-        e.target.classList.add('hidden');
-        saveState();
-        renderCountdowns();
-        showToast('已新增重要倒數日');
-      });
-
-      document.getElementById('countdownList').addEventListener('click', e => {
-        const btn = e.target.closest('button[data-del-cd]');
-        if (!btn) return;
-        state.countdowns = state.countdowns.filter(c => c.id !== btn.dataset.delCd);
-        saveState();
-        renderCountdowns();
-      });
-
-      document.getElementById('todoForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const text = document.getElementById('todoInput').value.trim();
-        const assignee = document.getElementById('todoAssignee').value;
-        if (!text) return;
-        state.todos.unshift({ id: 'td_' + Date.now(), text, assignee, done: false });
-        document.getElementById('todoInput').value = '';
-        saveState();
-        renderTodos();
-      });
-
-      document.getElementById('todoList').addEventListener('click', e => {
-        const toggleBtn = e.target.closest('button[data-toggle-todo]');
-        if (toggleBtn) {
-          const td = state.todos.find(t => t.id === toggleBtn.dataset.toggleTodo);
-          if (td) td.done = !td.done;
-          saveState();
-          renderTodos();
-          return;
-        }
-        const delBtn = e.target.closest('button[data-del-todo]');
-        if (delBtn) {
-          state.todos = state.todos.filter(t => t.id !== delBtn.dataset.delTodo);
-          saveState();
-          renderTodos();
-        }
-      });
-
-      document.getElementById('exportJsonBtn').addEventListener('click', () => {
-        const dataStr = JSON.stringify({ events: state.events, todos: state.todos, countdowns: state.countdowns }, null, 2);
-        const blob = new Blob([dataStr], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `couple-schedule-${TODAY_STR}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast('已匯出 JSON 備份');
-      });
-
-      document.getElementById('importJsonInput').addEventListener('change', e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          try {
-            const parsed = JSON.parse(ev.target.result);
-            if (Array.isArray(parsed.events)) state.events = parsed.events;
-            if (Array.isArray(parsed.todos)) state.todos = parsed.todos;
-            if (Array.isArray(parsed.countdowns)) state.countdowns = parsed.countdowns;
-            saveState();
-            renderAll();
-            showToast('成功匯入日程備份');
-          } catch (err) {
-            showToast('檔案格式不正確');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
-
-      document.getElementById('resetDemoBtn').addEventListener('click', () => {
-        state = JSON.parse(JSON.stringify(defaultState));
-        saveState();
-        renderAll();
-        showToast('已重設為範例日程');
-      });
-
-      renderAll();
-    })();
-  </script>
+  <!-- Modular Scripts (Order Matters) -->
+  <script src="js/state.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/week.js"></script>
+  <script src="js/shared.js"></script>
+  <script src="js/modal.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
