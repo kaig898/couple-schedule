@@ -87,10 +87,41 @@
     App.renderCalendar();
   });
 
+  let batchDelConfirmTimer = null;
+  let batchDelArmed = false;
+
   document.getElementById('batchClearBtn').addEventListener('click', () => {
     App.state.batchDates = [];
+    App.state.batchMode = false;
     App.saveState();
     App.renderCalendar();
+    App.renderDayEvents();
+  });
+
+  document.getElementById('batchDeleteBtn').addEventListener('click', () => {
+    const dates = App.state.batchDates || [];
+    if (!dates.length) return;
+    const btn = document.getElementById('batchDeleteBtn');
+    if (!batchDelArmed) {
+      batchDelArmed = true;
+      btn.textContent = '⚠️ 再撳確認刪除';
+      if (batchDelConfirmTimer) clearTimeout(batchDelConfirmTimer);
+      batchDelConfirmTimer = setTimeout(() => {
+        batchDelArmed = false;
+        btn.textContent = '🗑️ 刪呢幾日日程';
+      }, 3000);
+      return;
+    }
+    batchDelArmed = false;
+    btn.textContent = '🗑️ 刪呢幾日日程';
+    const before = App.state.events.length;
+    App.state.events = App.state.events.filter(ev => !dates.includes(ev.date));
+    const removed = before - App.state.events.length;
+    App.state.batchDates = [];
+    App.state.batchMode = false;
+    App.saveState();
+    App.renderAll();
+    App.showToast(`已刪除所選日子共 ${removed} 項日程`);
   });
 
   document.getElementById('batchAddBtn').addEventListener('click', () => {

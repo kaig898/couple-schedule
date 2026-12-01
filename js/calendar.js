@@ -112,6 +112,14 @@
           const idx = st.batchDates.indexOf(dateStr);
           if (idx === -1) st.batchDates.push(dateStr);
           else st.batchDates.splice(idx, 1);
+          if (st.batchDates.length === 0) {
+            st.batchMode = false;
+            st.selectedDate = dateStr;
+            App.saveState();
+            App.renderCalendar();
+            App.renderDayEvents();
+            return;
+          }
           App.saveState();
           App.renderCalendar();
           return;
@@ -179,7 +187,7 @@
     }).join('');
   };
 
-  // Touch & Mouse Drag-Range Selection on Calendar Grid
+  // Touch & Mouse Drag-Range Selection (supports both drag-to-select & drag-to-unselect + auto-exit)
   function initCalendarDrag() {
     const grid = document.getElementById('calendarGrid');
     if (!grid || grid.dataset.dragBound) return;
@@ -189,6 +197,7 @@
     let startX = 0;
     let startY = 0;
     let isDraggingRange = false;
+    let dragAction = 'add'; // 'add' | 'remove'
     let baseBatchDates = [];
 
     function getRangeDates(d1, d2) {
@@ -208,7 +217,12 @@
 
     function updateVisualRange(targetDate) {
       const range = getRangeDates(dragStartDate, targetDate);
-      const merged = Array.from(new Set([...baseBatchDates, ...range]));
+      let merged;
+      if (dragAction === 'remove') {
+        merged = baseBatchDates.filter(d => !range.includes(d));
+      } else {
+        merged = Array.from(new Set([...baseBatchDates, ...range]));
+      }
       App.state.batchMode = true;
       App.state.batchDates = merged;
 
@@ -224,7 +238,7 @@
       if (batchBtn && batchBar && batchCountText) {
         batchBtn.classList.add('active-batch');
         batchBar.classList.remove('hidden');
-        batchCountText.textContent = `已揀 ${merged.length} 日`;
+        batchCountText.textContent = merged.length > 0 ? `已揀 ${merged.length} 日` : '放手即返回單日模式';
       }
     }
 
@@ -236,6 +250,7 @@
       startY = clientY;
       isDraggingRange = false;
       baseBatchDates = App.state.batchMode ? [...(App.state.batchDates || [])] : [];
+      dragAction = (App.state.batchMode && baseBatchDates.includes(dragStartDate)) ? 'remove' : 'add';
     }
 
     function onMove(clientX, clientY, ev) {
@@ -261,9 +276,19 @@
     function onEnd() {
       if (isDraggingRange) {
         App._suppressNextCalClick = true;
-        App.saveState();
-        App.renderCalendar();
-        App.showToast(`已拖曳揀選 ${(App.state.batchDates || []).length} 日`);
+        const cnt = (App.state.batchDates || []).length;
+        if (cnt === 0) {
+          App.state.batchMode = false;
+          App.state.batchDates = [];
+          App.saveState();
+          App.renderCalendar();
+          App.renderDayEvents();
+          App.showToast('已取消全部選取，返回單日模式');
+        } else {
+          App.saveState();
+          App.renderCalendar();
+          App.showToast(dragAction === 'remove' ? `已取消選取，剩餘 ${cnt} 日` : `已拖曳揀選 ${cnt} 日`);
+        }
       }
       dragStartDate = null;
       isDraggingRange = false;
