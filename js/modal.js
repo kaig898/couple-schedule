@@ -77,21 +77,21 @@
       document.getElementById('evTime').value = '09:00';
       document.getElementById('evEndTime').value = '';
       modalOwner = App.state.currentRole;
-      modalType = App.state.calendarFilter === 'shift' ? 'shift' : App.state.calendarFilter === 'school' ? 'school' : 'event';
+      const ct = App.state.calTypes || []; modalType = ct.length === 1 ? ct[0] : 'event';
     } else {
       singleWrap.classList.remove('hidden');
       repeatWrap.classList.remove('hidden');
       batchSum.classList.add('hidden');
       evDateInput.required = true;
       const startStr = presetDate || App.state.selectedDate;
-      document.getElementById('modalTitle').textContent = `新增日程（以${App.state.currentRole === 'me' ? '我' : '老婆'}身份）`;
+      document.getElementById('modalTitle').textContent = `新增日程（以${App.getOwnerMeta(App.state.currentRole).name}身份）`;
       document.getElementById('editEventId').value = '';
       document.getElementById('evDate').value = startStr;
       document.getElementById('evEndDate').value = startStr;
       document.getElementById('evTime').value = '19:00';
       document.getElementById('evEndTime').value = '';
       modalOwner = App.state.currentRole;
-      modalType = App.state.calendarFilter === 'shift' ? 'shift' : App.state.calendarFilter === 'school' ? 'school' : 'event';
+      const ct = App.state.calTypes || []; modalType = ct.length === 1 ? ct[0] : 'event';
     }
     updateModalOwnerButtons();
     updateModalTypeButtons();
@@ -173,11 +173,16 @@
       });
     });
 
-    document.querySelectorAll('.shift-preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.getElementById('evTitle').value = btn.dataset.shiftPreset;
-        document.getElementById('evTime').value = btn.dataset.shiftTime;
-      });
+    ['shiftPresetsBox', 'schoolPresetsBox'].forEach(boxId => {
+      const box = document.getElementById(boxId);
+      if (box) {
+        box.addEventListener('click', e => {
+          const btn = e.target.closest('.shift-preset-btn');
+          if (!btn) return;
+          document.getElementById('evTitle').value = btn.dataset.shiftPreset;
+          document.getElementById('evTime').value = btn.dataset.shiftTime;
+        });
+      }
     });
 
     document.getElementById('eventForm').addEventListener('submit', e => {

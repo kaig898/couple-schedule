@@ -4,6 +4,46 @@ window.CoupleApp = window.CoupleApp || {};
   const STORAGE_KEY = 'couple_schedule_v1_data';
   App.TODAY_STR = '2026-12-01';
 
+  App.defaultConfig = {
+    appTitle: 'CoupleSync',
+    appSubtitle: '一家三口日程',
+    addBtnText: '新增',
+    tabLabels: {
+      calendar: '📅 月曆',
+      week: '🗓️ 本週',
+      shared: '✅ 清單記帳',
+      sync: '⚙️ Admin'
+    },
+    features: {
+      weekTab: true,
+      sharedTab: true,
+      searchBar: true,
+      lunar: true,
+      batchSelect: true,
+      countdowns: true,
+      expenses: true,
+      todos: true
+    },
+    roles: {
+      me: { name: '老公', emoji: '👨🏻' },
+      wife: { name: '老婆', emoji: '👩🏻' },
+      son: { name: '仔仔', emoji: '👦🏻' },
+      both: { name: '一家', emoji: '👨‍👩‍👦' }
+    },
+    shiftPresets: [
+      { label: '早班 09-18', time: '09:00', icon: '☀️' },
+      { label: '中班 14-22', time: '14:00', icon: '🌤️' },
+      { label: '夜班 22-06', time: '22:00', icon: '🌙' },
+      { label: '休息 OFF', time: '00:00', icon: '🛌' }
+    ],
+    schoolPresets: [
+      { label: '番學', time: '08:30', icon: '🏫' },
+      { label: '放學接送', time: '15:30', icon: '🚌' },
+      { label: '游水 / 運動班', time: '16:30', icon: '🏊' },
+      { label: '補習 / 興趣班', time: '17:00', icon: '🎨' }
+    ]
+  };
+
   App.defaultState = {
     theme: 'dark',
     currentRole: 'me',
@@ -13,9 +53,11 @@ window.CoupleApp = window.CoupleApp || {};
     selectedDate: App.TODAY_STR,
     batchMode: false,
     batchDates: [],
-    calendarFilter: 'all',
+    calOwners: [], // empty = all owners; e.g. ['me', 'wife'] = Husband + Wife
+    calTypes: [],  // empty = all types; e.g. ['shift']
     filterOwner: 'all',
     weekAnchorDate: App.TODAY_STR,
+    config: JSON.parse(JSON.stringify(App.defaultConfig)),
     events: [
       { id: 'sh_1', title: '早班 09-18', date: '2026-12-01', time: '09:00', owner: 'me', type: 'shift', addedBy: 'me', location: '公司', done: false },
       { id: 'sh_2', title: '中班 14-22', date: '2026-12-01', time: '14:00', owner: 'wife', type: 'shift', addedBy: 'wife', location: '門市', done: false },
@@ -52,9 +94,27 @@ window.CoupleApp = window.CoupleApp || {};
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return JSON.parse(JSON.stringify(App.defaultState));
       const parsed = JSON.parse(raw);
+      const defCfg = JSON.parse(JSON.stringify(App.defaultConfig));
+      const mergedCfg = {
+        ...defCfg,
+        ...(parsed.config || {}),
+        tabLabels: { ...defCfg.tabLabels, ...((parsed.config && parsed.config.tabLabels) || {}) },
+        features: { ...defCfg.features, ...((parsed.config && parsed.config.features) || {}) },
+        roles: {
+          me: { ...defCfg.roles.me, ...((parsed.config && parsed.config.roles && parsed.config.roles.me) || {}) },
+          wife: { ...defCfg.roles.wife, ...((parsed.config && parsed.config.roles && parsed.config.roles.wife) || {}) },
+          son: { ...defCfg.roles.son, ...((parsed.config && parsed.config.roles && parsed.config.roles.son) || {}) },
+          both: { ...defCfg.roles.both, ...((parsed.config && parsed.config.roles && parsed.config.roles.both) || {}) }
+        },
+        shiftPresets: Array.isArray(parsed.config && parsed.config.shiftPresets) ? parsed.config.shiftPresets : defCfg.shiftPresets,
+        schoolPresets: Array.isArray(parsed.config && parsed.config.schoolPresets) ? parsed.config.schoolPresets : defCfg.schoolPresets
+      };
       return {
         ...JSON.parse(JSON.stringify(App.defaultState)),
         ...parsed,
+        config: mergedCfg,
+        calOwners: Array.isArray(parsed.calOwners) ? parsed.calOwners : [],
+        calTypes: Array.isArray(parsed.calTypes) ? parsed.calTypes : [],
         theme: parsed.theme === 'light' ? 'light' : 'dark',
         events: Array.isArray(parsed.events) ? parsed.events : App.defaultState.events,
         todos: Array.isArray(parsed.todos) ? parsed.todos : App.defaultState.todos,
@@ -88,10 +148,11 @@ window.CoupleApp = window.CoupleApp || {};
   };
 
   App.getOwnerMeta = function (owner) {
-    if (owner === 'me') return { label: '👨🏻 我', pillCls: 'pill-me', borderCls: 'border-me' };
-    if (owner === 'wife') return { label: '👩🏻 老婆', pillCls: 'pill-wife', borderCls: 'border-wife' };
-    if (owner === 'son') return { label: '👦🏻 仔仔', pillCls: 'pill-son', borderCls: 'border-son' };
-    return { label: '👨‍👩‍👦 一家', pillCls: 'pill-both', borderCls: 'border-both' };
+    const r = (App.state && App.state.config && App.state.config.roles) || App.defaultConfig.roles;
+    if (owner === 'me') return { label: `${r.me.emoji} ${r.me.name}`, name: r.me.name, emoji: r.me.emoji, pillCls: 'pill-me', borderCls: 'border-me' };
+    if (owner === 'wife') return { label: `${r.wife.emoji} ${r.wife.name}`, name: r.wife.name, emoji: r.wife.emoji, pillCls: 'pill-wife', borderCls: 'border-wife' };
+    if (owner === 'son') return { label: `${r.son.emoji} ${r.son.name}`, name: r.son.name, emoji: r.son.emoji, pillCls: 'pill-son', borderCls: 'border-son' };
+    return { label: `${r.both.emoji} ${r.both.name}`, name: r.both.name, emoji: r.both.emoji, pillCls: 'pill-both', borderCls: 'border-both' };
   };
 
   let toastTimer = null;

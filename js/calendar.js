@@ -1,23 +1,34 @@
 (function (App) {
   function filterByCalendarMode(eventsList) {
-    const mode = App.state.calendarFilter || 'all';
-    if (mode === 'all') return eventsList;
-    if (mode === 'shift') return eventsList.filter(e => e.type === 'shift');
-    if (mode === 'school') return eventsList.filter(e => e.type === 'school');
-    return eventsList.filter(e => e.owner === mode);
+    const owners = App.state.calOwners || [];
+    const types = App.state.calTypes || [];
+    return eventsList.filter(e => {
+      const ownerOk = owners.length === 0 || owners.includes(e.owner);
+      const typeOk = types.length === 0 || types.includes(e.type || 'event');
+      return ownerOk && typeOk;
+    });
   }
 
   App.renderCalendar = function () {
     const st = App.state;
     document.getElementById('calendarMonthTitle').textContent = `${st.viewYear}年 ${st.viewMonth + 1}月`;
 
-    document.querySelectorAll('.cal-filter-chip').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.calFilter === (st.calendarFilter || 'all'));
+    const owners = st.calOwners || [];
+    const types = st.calTypes || [];
+    const allChip = document.getElementById('calFilterAllBtn');
+    if (allChip) allChip.classList.toggle('active', owners.length === 0 && types.length === 0);
+    document.querySelectorAll('[data-cal-owner]').forEach(btn => {
+      btn.classList.toggle('active', owners.includes(btn.dataset.calOwner));
+    });
+    document.querySelectorAll('[data-cal-type]').forEach(btn => {
+      btn.classList.toggle('active', types.includes(btn.dataset.calType));
     });
 
     const batchBtn = document.getElementById('batchModeBtn');
     const batchBar = document.getElementById('batchBar');
     const batchCountText = document.getElementById('batchCountText');
+    const allowBatch = !(App.state.config && App.state.config.features && App.state.config.features.batchSelect === false);
+    if (batchBtn) batchBtn.classList.toggle('hidden', !allowBatch);
     if (batchBtn && batchBar) {
       batchBtn.classList.toggle('active-batch', !!st.batchMode);
       batchBar.classList.toggle('hidden', !st.batchMode);
@@ -60,7 +71,8 @@
       numSpan.textContent = day;
       leftGrp.appendChild(numSpan);
 
-      const lunar = App.getLunarShort ? App.getLunarShort(dateStr) : null;
+      const showLunar = App.state.config && App.state.config.features ? App.state.config.features.lunar !== false : true;
+      const lunar = (showLunar && App.getLunarShort) ? App.getLunarShort(dateStr) : null;
       if (lunar && lunar.text) {
         const lunarSpan = document.createElement('span');
         lunarSpan.className = 'day-lunar' + (lunar.isHighlight ? ' highlight' : '');
@@ -137,7 +149,8 @@
   App.renderDayEvents = function () {
     const st = App.state;
     document.getElementById('selectedDateHeading').textContent = App.formatDisplayDate(st.selectedDate);
-    const lunarFull = App.getLunarFull ? App.getLunarFull(st.selectedDate) : '';
+    const showLunar = App.state.config && App.state.config.features ? App.state.config.features.lunar !== false : true;
+    const lunarFull = (showLunar && App.getLunarFull) ? App.getLunarFull(st.selectedDate) : '';
     document.getElementById('selectedDateSub').textContent = lunarFull ? `${lunarFull} · 當日日程安排` : '當日日程安排';
 
     document.querySelectorAll('.filter-chip').forEach(btn => {
@@ -160,7 +173,7 @@
 
     listEl.innerHTML = filtered.map(ev => {
       const meta = App.getOwnerMeta(ev.owner);
-      const addedByLabel = ev.addedBy === 'wife' ? '老婆加入' : '我加入';
+      const addedByLabel = App.getOwnerMeta(ev.addedBy === 'wife' ? 'wife' : 'me').name + '加入';
       return `
         <div class="event-card ${meta.borderCls} ${ev.done ? 'done' : ''}">
           <div class="event-main">

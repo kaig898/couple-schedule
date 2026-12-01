@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CoupleSync" />
   <title>CoupleSync — 我哋一家嘅日程表</title>
-  <link rel="stylesheet" href="css/style.css?v=5" />
+  <link rel="stylesheet" href="css/style.css?v=8" />
 </head>
 <body>
   <div class="ambient-bg"></div>
@@ -35,7 +35,7 @@
           </button>
 
           <div class="role-switch" role="group" aria-label="切換操作身份">
-            <button id="roleBtnMe" type="button" class="role-btn"><span>👨🏻</span><span class="hide-mobile">我</span></button>
+            <button id="roleBtnMe" type="button" class="role-btn"><span>👨🏻</span><span class="hide-mobile">老公</span></button>
             <button id="roleBtnWife" type="button" class="role-btn"><span>👩🏻</span><span class="hide-mobile">老婆</span></button>
           </div>
 
@@ -51,7 +51,7 @@
         <button type="button" data-tab="calendar" class="nav-tab"><span>📅 月曆</span></button>
         <button type="button" data-tab="week" class="nav-tab"><span>🗓️ 本週</span></button>
         <button type="button" data-tab="shared" class="nav-tab"><span>✅ 清單記帳</span></button>
-        <button type="button" data-tab="sync" class="nav-tab"><span>⚙️ 管理</span></button>
+        <button type="button" data-tab="sync" class="nav-tab"><span>⚙️ Admin</span></button>
       </nav>
     </div>
   </header>
@@ -79,19 +79,19 @@
           </div>
 
           <!-- Search Bar -->
-          <div style="margin-bottom:10px;">
+          <div id="searchBarWrap" style="margin-bottom:10px;">
             <input id="searchInput" type="search" placeholder="🔍 搜尋全部日程（例如：牙醫、早班、游水）" class="form-input" style="padding:8px 12px;font-size:12px;" />
           </div>
           <div id="searchResultsBox" class="hidden" style="margin-bottom:12px;"></div>
 
           <div class="filter-row">
-            <button type="button" data-cal-filter="all" class="cal-filter-chip chip">全部</button>
-            <button type="button" data-cal-filter="me" class="cal-filter-chip chip">👨🏻 我</button>
-            <button type="button" data-cal-filter="wife" class="cal-filter-chip chip">👩🏻 老婆</button>
-            <button type="button" data-cal-filter="son" class="cal-filter-chip chip">👦🏻 仔仔</button>
-            <button type="button" data-cal-filter="both" class="cal-filter-chip chip">👨‍👩‍👦 一家</button>
-            <button type="button" data-cal-filter="shift" class="cal-filter-chip chip">💼 上班表</button>
-            <button type="button" data-cal-filter="school" class="cal-filter-chip chip">🎒 番學活動</button>
+            <button type="button" id="calFilterAllBtn" class="chip">全部</button>
+            <button type="button" data-cal-owner="me" class="chip">👨🏻 老公</button>
+            <button type="button" data-cal-owner="wife" class="chip">👩🏻 老婆</button>
+            <button type="button" data-cal-owner="son" class="chip">👦🏻 仔仔</button>
+            <button type="button" data-cal-owner="both" class="chip">👨‍👩‍👦 一家</button>
+            <button type="button" data-cal-type="shift" class="chip">💼 上班表</button>
+            <button type="button" data-cal-type="school" class="chip">🎒 番學活動</button>
           </div>
 
           <!-- Safe Batch Bar (No accidental delete button here!) -->
@@ -109,7 +109,7 @@
           <div id="calendarGrid" class="days-grid"></div>
 
           <div class="cal-legend">
-            <div class="legend-items" style="flex-wrap:wrap;gap:8px;">
+            <div id="calLegendItems" class="legend-items" style="flex-wrap:wrap;gap:8px;">
               <span><span class="legend-dot" style="background:#818cf8;"></span>我</span>
               <span><span class="legend-dot" style="background:#fb7185;"></span>老婆</span>
               <span><span class="legend-dot" style="background:#38bdf8;"></span>仔仔</span>
@@ -133,7 +133,7 @@
 
           <div class="filter-row">
             <button type="button" data-filter="all" class="filter-chip chip">全部</button>
-            <button type="button" data-filter="me" class="filter-chip chip">👨🏻 我</button>
+            <button type="button" data-filter="me" class="filter-chip chip">👨🏻 老公</button>
             <button type="button" data-filter="wife" class="filter-chip chip">👩🏻 老婆</button>
             <button type="button" data-filter="son" class="filter-chip chip">👦🏻 仔仔</button>
             <button type="button" data-filter="both" class="filter-chip chip">👨‍👩‍👦 一家</button>
@@ -167,7 +167,7 @@
       <div class="shared-grid">
         <div style="display:flex;flex-direction:column;gap:16px;">
           <!-- Countdowns -->
-          <div class="glass-card card-pad" style="display:flex;flex-direction:column;gap:14px;">
+          <div id="countdownCard" class="glass-card card-pad" style="display:flex;flex-direction:column;gap:14px;">
             <div class="section-head" style="margin-bottom:0;">
               <div>
                 <h2 class="section-title">重要日子倒數</h2>
@@ -186,7 +186,7 @@
           </div>
 
           <!-- Family Expenses Mini Tracker -->
-          <div class="glass-card card-pad" style="display:flex;flex-direction:column;gap:12px;">
+          <div id="expenseCard" class="glass-card card-pad" style="display:flex;flex-direction:column;gap:12px;">
             <div class="section-head" style="margin-bottom:0;">
               <div>
                 <h2 class="section-title">💰 家庭記帳小本</h2>
@@ -200,7 +200,7 @@
               </div>
               <div style="display:flex;gap:6px;">
                 <select id="expPayer" class="form-input" style="flex:1;min-width:0;font-weight:600;">
-                  <option value="me">👨🏻 我俾</option>
+                  <option value="me">👨🏻 老公俾</option>
                   <option value="wife">👩🏻 老婆俾</option>
                   <option value="both">👨‍👩‍👦 公家用</option>
                 </select>
@@ -212,7 +212,7 @@
         </div>
 
         <!-- Shared To-Do -->
-        <div class="glass-card card-pad" style="display:flex;flex-direction:column;gap:14px;">
+        <div id="todoCard" class="glass-card card-pad" style="display:flex;flex-direction:column;gap:14px;">
           <div>
             <h2 class="section-title">共同待辦 / 買餸家務清單</h2>
             <p class="section-sub" id="todoProgressText">已完成 0 / 0 項</p>
@@ -224,7 +224,7 @@
             <input id="todoInput" type="text" placeholder="輸入待辦事項（例如：買牛奶、交水電費）" class="form-input" style="flex:1;min-width:160px;" required />
             <select id="todoAssignee" class="form-input" style="width:auto;font-weight:600;">
               <option value="both">👨‍👩‍👦 一家</option>
-              <option value="me">👨🏻 我負責</option>
+              <option value="me">👨🏻 老公負責</option>
               <option value="wife">👩🏻 老婆負責</option>
               <option value="son">👦🏻 仔仔事項</option>
             </select>
@@ -235,16 +235,142 @@
       </div>
     </section>
 
-    <!-- TAB 4: BACKUP, RANGE CLEANUP & DEPLOYMENT -->
+    <!-- TAB 4: ADMIN LOGIN & SETTINGS CONSOLE -->
     <section id="tab-sync" class="tab-panel hidden">
-      <div style="display:flex;flex-direction:column;gap:16px;">
-        <div class="glass-card card-pad" style="display:flex;flex-direction:column;gap:16px;">
+      <!-- Admin Login Card -->
+      <div id="adminLoginCard" class="glass-card card-pad" style="max-width:420px;margin:12px auto;display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <h2 class="section-title">🔐 Admin 管理登入</h2>
+          <p class="section-sub">登入後可自訂全 App 文字、增減功能開關、備份及清理日程。</p>
+        </div>
+        <form id="adminLoginForm" style="display:flex;flex-direction:column;gap:10px;">
           <div>
-            <h2 class="section-title">數據備份 & 模組化架構</h2>
-            <p class="section-sub" style="margin-top:6px;line-height:1.6;">
-              程式已拆分為獨立模組（<code>css/style.css</code> + <code>js/*.js</code>）。日後要接駁你台 Server 或 Supabase 做即時同步，只需更新 <code>js/state.js</code>。
-            </p>
+            <label class="section-sub" style="display:block;margin-bottom:4px;">帳號 (Account)</label>
+            <input id="admLoginUser" type="text" placeholder="請輸入管理員帳號" class="form-input" autocomplete="username" required />
           </div>
+          <div>
+            <label class="section-sub" style="display:block;margin-bottom:4px;">密碼 (Password)</label>
+            <input id="admLoginPass" type="password" placeholder="請輸入密碼" class="form-input" autocomplete="current-password" required />
+          </div>
+          <p id="admLoginErr" class="hidden" style="margin:0;font-size:12px;color:#fb7185;font-weight:600;">帳號或密碼不正確</p>
+          <button type="submit" class="primary-btn" style="justify-content:center;padding:11px;">解鎖 Admin 管理台</button>
+        </form>
+      </div>
+
+      <!-- Unlocked Admin Console -->
+      <div id="adminConsoleWrap" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+        <!-- Feature Toggles (+- Features) -->
+        <div class="glass-card card-pad" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="section-head" style="margin-bottom:0;">
+            <div>
+              <h2 class="section-title">🧩 功能開關（+- 模組）</h2>
+              <p class="section-sub">隨時開關唔同分頁同小工具，即時生效。</p>
+            </div>
+            <button id="adminLogoutBtn" type="button" class="mini-btn" style="color:#fb7185;border-color:rgba(244,63,94,0.35);">🔒 鎖定登出</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" data-feat-key="weekTab" data-feat-label="本週分頁" class="mini-btn"></button>
+            <button type="button" data-feat-key="sharedTab" data-feat-label="清單記帳分頁" class="mini-btn"></button>
+            <button type="button" data-feat-key="searchBar" data-feat-label="搜尋日程欄" class="mini-btn"></button>
+            <button type="button" data-feat-key="lunar" data-feat-label="農曆顯示" class="mini-btn"></button>
+            <button type="button" data-feat-key="batchSelect" data-feat-label="批量揀日" class="mini-btn"></button>
+            <button type="button" data-feat-key="countdowns" data-feat-label="倒數日" class="mini-btn"></button>
+            <button type="button" data-feat-key="expenses" data-feat-label="家庭記帳" class="mini-btn"></button>
+            <button type="button" data-feat-key="todos" data-feat-label="共同待辦" class="mini-btn"></button>
+          </div>
+        </div>
+
+        <!-- Text & Labels Editor -->
+        <div class="glass-card card-pad" style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <h2 class="section-title">✏️ 全站文字與成員稱呼</h2>
+            <p class="section-sub">自由修改 App 標題、分頁名稱、按鈕同成員頭像。</p>
+          </div>
+          <form id="adminConfigForm" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="grid-2">
+              <div>
+                <label class="section-sub" style="display:block;margin-bottom:4px;">App 名稱</label>
+                <input id="admAppTitle" type="text" class="form-input" />
+              </div>
+              <div>
+                <label class="section-sub" style="display:block;margin-bottom:4px;">副標題</label>
+                <input id="admAppSub" type="text" class="form-input" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="section-sub" style="display:block;margin-bottom:4px;">新增按鈕文字</label>
+                <input id="admAddBtnText" type="text" class="form-input" />
+              </div>
+              <div>
+                <label class="section-sub" style="display:block;margin-bottom:4px;">分頁 1 名稱</label>
+                <input id="admTabCal" type="text" class="form-input" />
+              </div>
+              <div>
+                <label class="section-sub" style="display:block;margin-bottom:4px;">分頁 2 名稱</label>
+                <input id="admTabWeek" type="text" class="form-input" />
+              </div>
+              <div>
+                <label class="section-sub" style="display:block;margin-bottom:4px;">分頁 3 名稱</label>
+                <input id="admTabShared" type="text" class="form-input" />
+              </div>
+              <div>
+                <label class="section-sub" style="display:block;margin-bottom:4px;">分頁 4 名稱</label>
+                <input id="admTabSync" type="text" class="form-input" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div style="display:flex;gap:6px;">
+                <input id="admMeEmoji" type="text" class="form-input" style="width:54px;text-align:center;" />
+                <input id="admMeName" type="text" class="form-input" placeholder="老公名稱" />
+              </div>
+              <div style="display:flex;gap:6px;">
+                <input id="admWifeEmoji" type="text" class="form-input" style="width:54px;text-align:center;" />
+                <input id="admWifeName" type="text" class="form-input" placeholder="老婆名稱" />
+              </div>
+              <div style="display:flex;gap:6px;">
+                <input id="admSonEmoji" type="text" class="form-input" style="width:54px;text-align:center;" />
+                <input id="admSonName" type="text" class="form-input" placeholder="仔仔名稱" />
+              </div>
+              <div style="display:flex;gap:6px;">
+                <input id="admBothEmoji" type="text" class="form-input" style="width:54px;text-align:center;" />
+                <input id="admBothName" type="text" class="form-input" placeholder="全家名稱" />
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="submit" class="primary-btn" style="flex:1;justify-content:center;padding:10px;">💾 儲存全部文字設定</button>
+              <button id="admResetConfigBtn" type="button" class="mini-btn" style="padding:10px 14px;">還原預設</button>
+            </div>
+          </form>
+
+          <div style="padding-top:10px;border-top:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:10px;">
+            <p class="section-sub" style="font-weight:700;">自訂快捷班次 / 活動按鈕</p>
+            <form id="admAddPresetForm" style="display:flex;flex-wrap:wrap;gap:6px;">
+              <select id="admPresetKind" class="form-input" style="width:auto;">
+                <option value="shift">💼 上班表</option>
+                <option value="school">🎒 番學/活動</option>
+              </select>
+              <input id="admPresetIcon" type="text" placeholder="圖示" class="form-input" style="width:60px;text-align:center;" />
+              <input id="admPresetLabel" type="text" placeholder="按鈕名稱（例如：特別更）" class="form-input" style="flex:1;min-width:120px;" required />
+              <input id="admPresetTime" type="time" value="09:00" class="form-input" style="width:110px;" />
+              <button type="submit" class="mini-btn" style="padding:8px 12px;">+ 新增</button>
+            </form>
+            <div class="grid-2">
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <span class="section-sub">上班表預設</span>
+                <div id="admShiftList" style="display:flex;flex-direction:column;gap:4px;"></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <span class="section-sub">番學活動預設</span>
+                <div id="admSchoolList" style="display:flex;flex-direction:column;gap:4px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Backup & Demo Reset -->
+        <div class="glass-card card-pad" style="display:flex;flex-direction:column;gap:14px;">
+          <h2 class="section-title">📦 數據備份</h2>
           <div class="grid-2">
             <button id="exportJsonBtn" type="button" class="primary-btn" style="justify-content:center;padding:12px;">匯出全部日程備份 (JSON)</button>
             <label class="mini-btn" style="display:flex;align-items:center;justify-content:center;padding:12px;cursor:pointer;color:var(--text-primary);">
@@ -252,17 +378,17 @@
               <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
             </label>
           </div>
-          <div style="padding-top:12px;border-top:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div style="padding-top:10px;border-top:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
             <span class="section-sub">想重新試玩預設資料？</span>
             <button id="resetDemoBtn" type="button" class="mini-btn" style="color:#fb7185;border-color:rgba(244,63,94,0.3);">重設為範例日程</button>
           </div>
         </div>
 
-        <!-- Safe Range Delete Zone (Moved here so nobody taps it by mistake on the calendar!) -->
+        <!-- Safe Range Clean -->
         <div class="glass-card card-pad" style="display:flex;flex-direction:column;gap:12px;border-color:rgba(244,63,94,0.22);">
           <div>
             <h2 class="section-title" style="color:#fb7185;">🧹 批量清理指定日期日程</h2>
-            <p class="section-sub">需要一次過清走某段日子嘅舊班表或日程時，可以喺呢度安全操作。</p>
+            <p class="section-sub">一次過清走某段日子嘅舊班表或日程。</p>
           </div>
           <form id="rangeCleanForm" style="display:flex;flex-direction:column;gap:10px;">
             <div class="grid-2">
@@ -278,7 +404,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <select id="cleanOwner" class="form-input" style="flex:1;min-width:140px;">
                 <option value="all">全部成員日程</option>
-                <option value="me">只刪：👨🏻 我</option>
+                <option value="me">只刪：👨🏻 老公</option>
                 <option value="wife">只刪：👩🏻 老婆</option>
                 <option value="son">只刪：👦🏻 仔仔</option>
                 <option value="both">只刪：👨‍👩‍👦 一家</option>
@@ -303,7 +429,7 @@
         <div>
           <label class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">邊個嘅日程？</label>
           <div class="grid-4">
-            <button type="button" data-owner="me" class="owner-select-btn seg-btn">👨🏻 我</button>
+            <button type="button" data-owner="me" class="owner-select-btn seg-btn">👨🏻 老公</button>
             <button type="button" data-owner="wife" class="owner-select-btn seg-btn">👩🏻 老婆</button>
             <button type="button" data-owner="son" class="owner-select-btn seg-btn">👦🏻 仔仔</button>
             <button type="button" data-owner="both" class="owner-select-btn seg-btn">👨‍👩‍👦 一家</button>
@@ -319,21 +445,11 @@
         </div>
         <div id="shiftPresetsBox" class="hidden">
           <label class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">快捷揀班次</label>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            <button type="button" data-shift-preset="早班 09-18" data-shift-time="09:00" class="shift-preset-btn mini-btn">☀️ 早班 09:00</button>
-            <button type="button" data-shift-preset="中班 14-22" data-shift-time="14:00" class="shift-preset-btn mini-btn">🌤️ 中班 14:00</button>
-            <button type="button" data-shift-preset="夜班 22-06" data-shift-time="22:00" class="shift-preset-btn mini-btn">🌙 夜班 22:00</button>
-            <button type="button" data-shift-preset="休息 OFF" data-shift-time="00:00" class="shift-preset-btn mini-btn" style="color:#34d399;">🛌 休息 OFF</button>
-          </div>
+          <div id="shiftPresetsList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
         </div>
         <div id="schoolPresetsBox" class="hidden">
           <label class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">仔仔番學 / 活動快捷</label>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            <button type="button" data-shift-preset="番學" data-shift-time="08:30" class="shift-preset-btn mini-btn">🏫 番學 08:30</button>
-            <button type="button" data-shift-preset="放學接送" data-shift-time="15:30" class="shift-preset-btn mini-btn">🚌 放學接送 15:30</button>
-            <button type="button" data-shift-preset="游水 / 運動班" data-shift-time="16:30" class="shift-preset-btn mini-btn">🏊 運動班 16:30</button>
-            <button type="button" data-shift-preset="補習 / 興趣班" data-shift-time="17:00" class="shift-preset-btn mini-btn">🎨 興趣班 17:00</button>
-          </div>
+          <div id="schoolPresetsList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
         </div>
         <div>
           <label for="evTitle" class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">日程標題</label>
@@ -408,12 +524,13 @@
   <div id="toast" class="glass-card toast hidden"></div>
 
   <!-- Modular Scripts (Cache-Busted v=5) -->
-  <script src="js/state.js?v=5"></script>
-  <script src="js/lunar.js?v=5"></script>
-  <script src="js/calendar.js?v=5"></script>
-  <script src="js/week.js?v=5"></script>
-  <script src="js/shared.js?v=5"></script>
-  <script src="js/modal.js?v=5"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/state.js?v=8"></script>
+  <script src="js/lunar.js?v=8"></script>
+  <script src="js/calendar.js?v=8"></script>
+  <script src="js/week.js?v=8"></script>
+  <script src="js/shared.js?v=8"></script>
+  <script src="js/modal.js?v=8"></script>
+  <script src="js/admin.js?v=8"></script>
+  <script src="js/app.js?v=8"></script>
 </body>
 </html>

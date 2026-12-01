@@ -28,6 +28,7 @@
 
   App.renderAll = function () {
     applyTheme();
+    if (App.applyDynamicLabels) App.applyDynamicLabels();
     renderRoleSwitcher();
     renderTabs();
     App.renderCalendar();
@@ -36,6 +37,7 @@
     App.renderCountdowns();
     App.renderTodos();
     if (App.renderExpenses) App.renderExpenses();
+    if (App.renderAdminPanel) App.renderAdminPanel();
   };
 
   document.getElementById('themeToggleBtn').addEventListener('click', () => {
@@ -49,14 +51,14 @@
     App.state.currentRole = 'me';
     App.saveState();
     renderRoleSwitcher();
-    App.showToast('已切換為：👨🏻 我（老公）視角');
+    App.showToast(`已切換為：${App.getOwnerMeta('me').label}視角`);
   });
 
   document.getElementById('roleBtnWife').addEventListener('click', () => {
     App.state.currentRole = 'wife';
     App.saveState();
     renderRoleSwitcher();
-    App.showToast('已切換為：👩🏻 老婆視角');
+    App.showToast(`已切換為：${App.getOwnerMeta('wife').label}視角`);
   });
 
   document.querySelectorAll('.nav-tab').forEach(btn => {
@@ -113,9 +115,35 @@
     App.renderDayEvents();
   });
 
-  document.querySelectorAll('.cal-filter-chip').forEach(btn => {
+  const allCalBtn = document.getElementById('calFilterAllBtn');
+  if (allCalBtn) {
+    allCalBtn.addEventListener('click', () => {
+      App.state.calOwners = [];
+      App.state.calTypes = [];
+      App.saveState();
+      App.renderCalendar();
+    });
+  }
+
+  document.querySelectorAll('[data-cal-owner]').forEach(btn => {
     btn.addEventListener('click', () => {
-      App.state.calendarFilter = btn.dataset.calFilter;
+      const ow = btn.dataset.calOwner;
+      App.state.calOwners = App.state.calOwners || [];
+      const idx = App.state.calOwners.indexOf(ow);
+      if (idx === -1) App.state.calOwners.push(ow);
+      else App.state.calOwners.splice(idx, 1);
+      App.saveState();
+      App.renderCalendar();
+    });
+  });
+
+  document.querySelectorAll('[data-cal-type]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tp = btn.dataset.calType;
+      App.state.calTypes = App.state.calTypes || [];
+      const idx = App.state.calTypes.indexOf(tp);
+      if (idx === -1) App.state.calTypes.push(tp);
+      else App.state.calTypes.splice(idx, 1);
       App.saveState();
       App.renderCalendar();
     });
@@ -386,6 +414,7 @@
     });
   }
 
+  if (App.initAdminEvents) App.initAdminEvents();
   App.initModalEvents();
   App.renderAll();
 })(window.CoupleApp);
