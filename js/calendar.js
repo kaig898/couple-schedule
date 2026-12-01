@@ -48,6 +48,7 @@
 
       const btn = document.createElement('button');
       btn.type = 'button';
+      btn.dataset.date = dateStr;
       btn.className = 'day-cell' + (isBatchPicked ? ' batch-picked' : isSelected ? ' selected' : isToday ? ' today' : '');
 
       const topRow = document.createElement('div');
@@ -88,6 +89,24 @@
       btn.appendChild(pillsWrap);
 
       btn.addEventListener('click', () => {
+        if (App._suppressNextCalClick) {
+          App._suppressNextCalClick = false;
+          return;
+        }
+        const now = Date.now();
+        const isDoubleTap = (App._lastTapDate === dateStr && (now - (App._lastTapTime || 0)) < 380);
+        App._lastTapDate = dateStr;
+        App._lastTapTime = now;
+
+        if (isDoubleTap && !st.batchMode) {
+          st.batchMode = true;
+          st.batchDates = [dateStr];
+          App.saveState();
+          App.renderCalendar();
+          App.showToast('已開啟批量揀日（可繼續點選或拖曳）');
+          return;
+        }
+
         if (st.batchMode) {
           st.batchDates = st.batchDates || [];
           const idx = st.batchDates.indexOf(dateStr);
@@ -159,4 +178,115 @@
       `;
     }).join('');
   };
+
+  // Touch & Mouse Drag-Range Selection on Calendar Grid
+  (function initCalendarDrag() {
+    let dragStartDate = null;
+    let startX = 0;
+    let startY = 0;
+    let isDraggingRange = false;
+    let baseBatchDates = [];
+
+    function getRangeDates(d1, d2) {
+      const a = d1 < d2 ? d1 : d2;
+      const b = d1 < d2 ? d2 : d1;
+      const out = [];
+      const p1 = a.split('-').map(Number);
+      const p2 = b.split('-').map(Number);
+      const cur = new Date(p1[0], p1[1] - 1, p1[2]);
+      const end = new Date(p2[0], p2[1] - 1, p2[2]);
+      while (cur <= end && out.length < 40) {
+        out.push(`${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`);
+        cur.setDate(cur.getDate() + 1);
+      }
+      return out;
+    }
+
+    function updateVisualRange(targetDate) {
+      const range = getRangeDates(dragStartDate, targetDate);
+      const merged = Array.from(new Set([...baseBatchDates, ...range]));
+      App.state.batchMode = true;
+      App.state.batchDates = merged;
+
+      document.querySelectorAll('#calendarGrid .day-cell[data-date]').forEach(el => {
+        const picked = merged.includes(el.dataset.date);
+        el.classList.toggle('batch-picked', picked);
+        if (picked) el.classList.remove('selected', 'today');
+      });
+
+      const batchBtn = document.getElementById('batchModeBtn');
+      const batchBar = document.getElementById('batchBar');
+      const batchCountText = document.getElementById('batchCountText');
+      if (batchBtn && batchBar && batchCountText) {
+        batchBtn.classList.add('active-batch');
+        batchBar.classList.remove('hidden');
+        batchCountText.textContent = `已揀 ${merged.length} 日`;
+      }
+    }
+
+    function onStart(clientX, clientY, target) {
+      const cell = target.closest && target.closest('.day-cell[data-date]');
+      if (!cell) return;
+      dragStartDate = cell.dataset.date;
+      startX = clientX;
+      startY = clientY;
+      isDraggingRange = false;
+      baseBatchDates = App.state.batchMode ? [...(App.state.batchDates || [])] : [];
+    }
+
+    function onMove(clientX, clientY, ev) {
+      if (!dragStartDate) return;
+      const dx = Math.abs(clientX - startX);
+      const dy = Math.abs(clientY - startY);
+      const hit = document.elementFromPoint(clientX, clientY);
+      const cell = hit && hit.closest && hit.closest('.day-cell[data-date]');
+
+      if (!isDraggingRange) {
+        if (cell && cell.dataset.date !== dragStartDate && (dx > 12 || (App.state.batchMode && (dx > 8 || dy > 8)))) {
+          if (dx >= dy * 0.7 || App.state.batchMode) {
+            isDraggingRange = true;
+          }
+        }
+      }
+      if (isDraggingRange) {
+        if (ev && ev.cancelable) ev.preventDefault();
+        if (cell && cell.dataset.date) {
+          updateVisualRange(cell.dataset.date);
+        }
+      }
+    }
+
+    function onEnd() {
+      if (isDraggingRange) {
+        App._suppressNextCalClick = true;
+        App.saveState();
+        App.renderCalendar();
+        App.showToast(`已拖曳揀選 ${(App.state.batchDates || []).length} 日`);
+      }
+      dragStartDate = null;
+      isDraggingRange = false;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const grid = document.getElementById('calendarGrid');
+      if (!grid) return;
+      grid.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
+      }, { passive: true });
+      grid.addEventListener('touchmove', e => {
+        if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+      }, { passive: false });
+      grid.addEventListener('touchend', onEnd);
+      grid.addEventListener('touchcancel', onEnd);
+
+      grid.addEventListener('mousedown', e => {
+        if (e.button === 0) onStart(e.clientX, e.clientY, e.target);
+      });
+      window.addEventListener('mousemove', e => {
+        if (dragStartDate) onMove(e.clientX, e.clientY, e);
+      });
+      window.addEventListener('mouseup', onEnd);
+    });
+  })();
+
 })(window.CoupleApp);
