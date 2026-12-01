@@ -94,7 +94,7 @@
           return;
         }
         const now = Date.now();
-        const isDoubleTap = (App._lastTapDate === dateStr && (now - (App._lastTapTime || 0)) < 380);
+        const isDoubleTap = (App._lastTapDate === dateStr && (now - (App._lastTapTime || 0)) < 500);
         App._lastTapDate = dateStr;
         App._lastTapTime = now;
 
@@ -180,7 +180,11 @@
   };
 
   // Touch & Mouse Drag-Range Selection on Calendar Grid
-  (function initCalendarDrag() {
+  function initCalendarDrag() {
+    const grid = document.getElementById('calendarGrid');
+    if (!grid || grid.dataset.dragBound) return;
+    grid.dataset.dragBound = '1';
+
     let dragStartDate = null;
     let startX = 0;
     let startY = 0;
@@ -225,7 +229,7 @@
     }
 
     function onStart(clientX, clientY, target) {
-      const cell = target.closest && target.closest('.day-cell[data-date]');
+      const cell = target && target.closest && target.closest('.day-cell[data-date]');
       if (!cell) return;
       dragStartDate = cell.dataset.date;
       startX = clientX;
@@ -238,18 +242,16 @@
       if (!dragStartDate) return;
       const dx = Math.abs(clientX - startX);
       const dy = Math.abs(clientY - startY);
-      const hit = document.elementFromPoint(clientX, clientY);
-      const cell = hit && hit.closest && hit.closest('.day-cell[data-date]');
 
       if (!isDraggingRange) {
-        if (cell && cell.dataset.date !== dragStartDate && (dx > 12 || (App.state.batchMode && (dx > 8 || dy > 8)))) {
-          if (dx >= dy * 0.7 || App.state.batchMode) {
-            isDraggingRange = true;
-          }
+        if (dx > 8 && dx >= dy * 0.75) {
+          isDraggingRange = true;
         }
       }
       if (isDraggingRange) {
         if (ev && ev.cancelable) ev.preventDefault();
+        const hit = document.elementFromPoint(clientX, clientY);
+        const cell = hit && hit.closest && hit.closest('.day-cell[data-date]');
         if (cell && cell.dataset.date) {
           updateVisualRange(cell.dataset.date);
         }
@@ -267,26 +269,23 @@
       isDraggingRange = false;
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      const grid = document.getElementById('calendarGrid');
-      if (!grid) return;
-      grid.addEventListener('touchstart', e => {
-        if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
-      }, { passive: true });
-      grid.addEventListener('touchmove', e => {
-        if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY, e);
-      }, { passive: false });
-      grid.addEventListener('touchend', onEnd);
-      grid.addEventListener('touchcancel', onEnd);
+    grid.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
+    }, { passive: true });
+    grid.addEventListener('touchmove', e => {
+      if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+    }, { passive: false });
+    grid.addEventListener('touchend', onEnd);
+    grid.addEventListener('touchcancel', onEnd);
 
-      grid.addEventListener('mousedown', e => {
-        if (e.button === 0) onStart(e.clientX, e.clientY, e.target);
-      });
-      window.addEventListener('mousemove', e => {
-        if (dragStartDate) onMove(e.clientX, e.clientY, e);
-      });
-      window.addEventListener('mouseup', onEnd);
+    grid.addEventListener('mousedown', e => {
+      if (e.button === 0) onStart(e.clientX, e.clientY, e.target);
     });
-  })();
+    window.addEventListener('mousemove', e => {
+      if (dragStartDate) onMove(e.clientX, e.clientY, e);
+    });
+    window.addEventListener('mouseup', onEnd);
+  }
 
+  initCalendarDrag();
 })(window.CoupleApp);

@@ -270,9 +270,10 @@ main.container { position: relative; z-index: 1; padding-top: 16px; padding-bott
   color: var(--text-muted);
   margin-bottom: 8px;
 }
-.days-grid { user-select: none; -webkit-user-select: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.days-grid { user-select: none; -webkit-user-select: none; touch-action: pan-y; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
 @media (min-width: 640px) { .days-grid { gap: 5px; } }
 .day-cell {
+  touch-action: pan-y;
   min-height: 62px;
   padding: 3px;
   border-radius: 10px;
