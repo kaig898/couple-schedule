@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CoupleSync" />
+  <title>CoupleSync — 我哋嘅日程表</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="ambient-bg"></div>
+
+  <!-- Top App Bar -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+          </div>
+          <div style="min-width:0;">
+            <div class="brand-title-row">
+              <h1 class="brand-title">CoupleSync</h1>
+              <span class="live-badge hide-mobile"><span class="live-dot"></span>Live</span>
+            </div>
+            <p class="brand-sub" id="headerDateText">2026年12月1日 · 雙人日程</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="themeToggleBtn" type="button" class="icon-btn" aria-label="切換深淺色主題" title="切換深色 / 淺色主題">
+            <svg id="themeIconSvg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          </button>
+
+          <div class="role-switch" role="group" aria-label="切換操作身份">
+            <button id="roleBtnMe" type="button" class="role-btn"><span>👨🏻</span><span class="hide-mobile">我</span></button>
+            <button id="roleBtnWife" type="button" class="role-btn"><span>👩🏻</span><span class="hide-mobile">老婆</span></button>
+          </div>
+
+          <button id="openAddModalBtn" type="button" class="primary-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <span>新增</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Segmented Pill Navigation -->
+      <nav class="nav-bar">
+        <button type="button" data-tab="calendar" class="nav-tab"><span>📅 月曆</span></button>
+        <button type="button" data-tab="week" class="nav-tab"><span>🗓️ 本週</span></button>
+        <button type="button" data-tab="shared" class="nav-tab"><span>✅ 清單倒數</span></button>
+        <button type="button" data-tab="sync" class="nav-tab"><span>⚙️ 備份</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- TAB 1: CALENDAR & DAILY AGENDA -->
+    <section id="tab-calendar" class="tab-panel">
+      <div class="cal-layout">
+        <div class="glass-card card-pad">
+          <div class="section-head">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <h2 id="calendarMonthTitle" class="section-title">2026年 12月</h2>
+              <button id="goTodayBtn" type="button" class="mini-btn">今日</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button id="prevMonthBtn" type="button" class="icon-btn" aria-label="上個月">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <button id="nextMonthBtn" type="button" class="icon-btn" aria-label="下個月">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <button type="button" data-cal-filter="all" class="cal-filter-chip chip">全部</button>
+            <button type="button" data-cal-filter="me" class="cal-filter-chip chip">👨🏻 只睇我</button>
+            <button type="button" data-cal-filter="wife" class="cal-filter-chip chip">👩🏻 只睇老婆</button>
+            <button type="button" data-cal-filter="both" class="cal-filter-chip chip">💑 一齊</button>
+            <button type="button" data-cal-filter="shift" class="cal-filter-chip chip">💼 只睇上班表</button>
+          </div>
+
+          <div class="weekdays-grid">
+            <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+          </div>
+          <div id="calendarGrid" class="days-grid"></div>
+
+          <div class="cal-legend">
+            <div class="legend-items">
+              <span><span class="legend-dot" style="background:#818cf8;"></span>我（老公）</span>
+              <span><span class="legend-dot" style="background:#fb7185;"></span>老婆</span>
+              <span><span class="legend-dot" style="background:#34d399;"></span>一齊</span>
+            </div>
+            <span style="color:var(--text-muted);">點選日期查看或新增</span>
+          </div>
+        </div>
+
+        <div class="glass-card card-pad">
+          <div class="section-head">
+            <div>
+              <h3 id="selectedDateHeading" class="section-title">12月1日（星期二）</h3>
+              <p id="selectedDateSub" class="section-sub">當日日程安排</p>
+            </div>
+            <button id="addForSelectedDayBtn" type="button" class="accent-pill-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+              <span>加呢日</span>
+            </button>
+          </div>
+
+          <div class="filter-row">
+            <button type="button" data-filter="all" class="filter-chip chip">全部</button>
+            <button type="button" data-filter="me" class="filter-chip chip">👨🏻 我</button>
+            <button type="button" data-filter="wife" class="filter-chip chip">👩🏻 老婆</button>
+            <button type="button" data-filter="both" class="filter-chip chip">💑 一齊</button>
+          </div>
+
+          <div id="dayEventsList" class="events-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: WEEK OVERVIEW -->
+    <section id="tab-week" class="tab-panel hidden">
+      <div class="glass-card card-pad" style="margin-bottom:14px;">
+        <div class="section-head" style="margin-bottom:0;flex-wrap:wrap;">
+          <div>
+            <h2 class="section-title">本週雙人時間總覽</h2>
+            <p class="section-sub" id="weekRangeLabel">2026年11月29日 – 12月5日</p>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="prevWeekBtn" type="button" class="mini-btn">上一週</button>
+            <button id="thisWeekBtn" type="button" class="primary-btn" style="padding:6px 12px;">本週</button>
+            <button id="nextWeekBtn" type="button" class="mini-btn">下一週</button>
+          </div>
+        </div>
+      </div>
+      <div id="weekAgendaContainer" class="week-grid"></div>
+    </section>
+
+    <!-- TAB 3: SHARED LISTS & COUNTDOWNS -->
+    <section id="tab-shared" class="tab-panel hidden">
+      <div class="shared-grid">
+        <div class="glass-card card-pad" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="section-head" style="margin-bottom:0;">
+            <div>
+              <h2 class="section-title">重要日子倒數</h2>
+              <p class="section-sub">紀念日、旅行、屋企大事</p>
+            </div>
+            <button id="toggleCountdownFormBtn" type="button" class="accent-pill-btn" style="background:rgba(244,63,94,0.16);color:#fb7185;border-color:rgba(244,63,94,0.28);">+ 新增</button>
+          </div>
+          <form id="countdownForm" class="hidden glass-elevated" style="padding:12px;display:flex;flex-direction:column;gap:8px;">
+            <input id="cdTitle" type="text" placeholder="例如：結婚週年紀念 / 日本旅行" class="form-input" required />
+            <div style="display:flex;gap:8px;">
+              <input id="cdDate" type="date" class="form-input" style="flex:1;" required />
+              <button type="submit" class="primary-btn" style="background:#f43f5e;">儲存</button>
+            </div>
+          </form>
+          <div id="countdownList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <div class="glass-card card-pad" style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <h2 class="section-title">共同待辦 / 買餸家務清單</h2>
+            <p class="section-sub" id="todoProgressText">已完成 0 / 0 項</p>
+          </div>
+          <div class="progress-track">
+            <div id="todoProgressBar" class="progress-fill" style="width:0%"></div>
+          </div>
+          <form id="todoForm" style="display:flex;flex-wrap:wrap;gap:8px;">
+            <input id="todoInput" type="text" placeholder="輸入待辦事項（例如：買牛奶、交水電費）" class="form-input" style="flex:1;min-width:160px;" required />
+            <select id="todoAssignee" class="form-input" style="width:auto;font-weight:600;">
+              <option value="both">💑 一齊</option>
+              <option value="me">👨🏻 我負責</option>
+              <option value="wife">👩🏻 老婆負責</option>
+            </select>
+            <button type="submit" class="primary-btn">加入</button>
+          </form>
+          <div id="todoList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BACKUP & SERVER DEPLOYMENT -->
+    <section id="tab-sync" class="tab-panel hidden">
+      <div class="glass-card card-pad" style="display:flex;flex-direction:column;gap:16px;">
+        <div>
+          <h2 class="section-title">模組化架構 & 雙人同步準備</h2>
+          <p class="section-sub" style="margin-top:8px;line-height:1.6;">
+            呢套程式已經拆分為獨立模組（<code>css/style.css</code> + <code>js/*.js</code>）。日後要接駁你台 Server 或 Supabase 做雙人即時同步，只需要修改 <code>js/state.js</code>；要加新功能只需新增獨立 JS 模組，完全唔會影響現有頁面。
+          </p>
+        </div>
+        <div class="grid-2">
+          <button id="exportJsonBtn" type="button" class="primary-btn" style="justify-content:center;padding:12px;">匯出全部日程備份 (JSON)</button>
+          <label class="mini-btn" style="display:flex;align-items:center;justify-content:center;padding:12px;cursor:pointer;color:var(--text-primary);">
+            <span>匯入備份檔案 (JSON)</span>
+            <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+        <div style="padding-top:12px;border-top:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <span class="section-sub">想重新試玩預設資料？</span>
+          <button id="resetDemoBtn" type="button" class="mini-btn" style="color:#fb7185;border-color:rgba(244,63,94,0.3);">重設為範例日程</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Event Modal -->
+  <div id="eventModal" class="modal-backdrop hidden">
+    <div class="glass-card modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle" class="section-title">新增日程</h3>
+        <button id="closeModalBtn" type="button" class="icon-btn" aria-label="關閉">✕</button>
+      </div>
+      <form id="eventForm" class="modal-body">
+        <input type="hidden" id="editEventId" value="" />
+        <div class="grid-2">
+          <div>
+            <label class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">類型</label>
+            <div class="grid-2" style="gap:6px;">
+              <button type="button" data-ev-type="event" class="type-select-btn seg-btn">📅 日程</button>
+              <button type="button" data-ev-type="shift" class="type-select-btn seg-btn">💼 上班表</button>
+            </div>
+          </div>
+          <div>
+            <label class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">邊個？</label>
+            <div class="grid-3">
+              <button type="button" data-owner="me" class="owner-select-btn seg-btn">👨🏻 我</button>
+              <button type="button" data-owner="wife" class="owner-select-btn seg-btn">👩🏻 老婆</button>
+              <button type="button" data-owner="both" class="owner-select-btn seg-btn">💑 一齊</button>
+            </div>
+          </div>
+        </div>
+        <div id="shiftPresetsBox" class="hidden">
+          <label class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">快捷揀班次</label>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" data-shift-preset="早班 09-18" data-shift-time="09:00" class="shift-preset-btn mini-btn">☀️ 早班 09:00</button>
+            <button type="button" data-shift-preset="中班 14-22" data-shift-time="14:00" class="shift-preset-btn mini-btn">🌤️ 中班 14:00</button>
+            <button type="button" data-shift-preset="夜班 22-06" data-shift-time="22:00" class="shift-preset-btn mini-btn">🌙 夜班 22:00</button>
+            <button type="button" data-shift-preset="休息 OFF" data-shift-time="00:00" class="shift-preset-btn mini-btn" style="color:#34d399;">🛌 休息 OFF</button>
+          </div>
+        </div>
+        <div>
+          <label for="evTitle" class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">日程標題</label>
+          <input id="evTitle" type="text" placeholder="例如：放工一齊食飯 / 早班 09-18" class="form-input" required />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="evDate" class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">日期</label>
+            <input id="evDate" type="date" class="form-input" required />
+          </div>
+          <div>
+            <label for="evTime" class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">時間</label>
+            <input id="evTime" type="time" value="19:00" class="form-input" required />
+          </div>
+        </div>
+        <div>
+          <label for="evLocation" class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">地點 / 備註（選填）</label>
+          <input id="evLocation" type="text" placeholder="例如：氹仔舊城區 / 記得帶文件" class="form-input" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:6px;">
+          <button id="cancelModalBtn" type="button" class="mini-btn" style="padding:10px 16px;">取消</button>
+          <button type="submit" class="primary-btn" style="padding:10px 18px;">儲存日程</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="glass-card toast hidden"></div>
+
+  <!-- Modular Scripts (Order Matters) -->
+  <script src="js/state.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/week.js"></script>
+  <script src="js/shared.js"></script>
+  <script src="js/modal.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
