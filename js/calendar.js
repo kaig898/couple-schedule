@@ -259,8 +259,9 @@
       const dy = Math.abs(clientY - startY);
 
       if (!isDraggingRange) {
-        if (dx > 8 && dx >= dy * 0.75) {
+        if ((dx > 6 && dx >= dy * 0.65) || (App.state.batchMode && (dx > 6 || dy > 6))) {
           isDraggingRange = true;
+          updateVisualRange(dragStartDate);
         }
       }
       if (isDraggingRange) {
