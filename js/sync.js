@@ -41,8 +41,11 @@
     return cachedClient;
   }
 
-  function updateSyncBadge(statusText, ok) {
+  function updateSyncBadge(statusText, ok, detail) {
+    const diag = document.getElementById('admSyncDiag');
+    if (diag) diag.textContent = detail ? `${statusText}：${detail}` : statusText;
     const badge = document.querySelector('.live-badge');
+    if (badge && detail) badge.title = detail;
     if (!badge) return;
     if (ok) {
       badge.innerHTML = `<span class="live-dot"></span>${App.escapeHtml(statusText)}`;
@@ -124,8 +127,9 @@
       }
       return true;
     } catch (e) {
-      updateSyncBadge('離線', false);
-      if (!silent) App.showToast('雲端同步失敗：' + (e.message || '請檢查設定'));
+      const msg = (e && (e.message || e.error_description || JSON.stringify(e))) || '連線失敗';
+      updateSyncBadge('離線', false, msg);
+      if (!silent) App.showToast('雲端同步失敗：' + msg);
       return false;
     }
   };
@@ -154,7 +158,8 @@
       if (!silent) App.showToast('已同步到雲端');
       return true;
     } catch (e) {
-      updateSyncBadge('待同步', false);
+      const msg = (e && (e.message || e.error_description || JSON.stringify(e))) || '上傳失敗';
+      updateSyncBadge('待同步', false, msg);
       return false;
     } finally {
       isSyncing = false;
