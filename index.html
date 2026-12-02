@@ -7,7 +7,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CoupleSync" />
   <title>CoupleSync — 我哋一家嘅日程表</title>
-  <link rel="stylesheet" href="css/style.css?v=17" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="css/style.css?v=19" />
 </head>
 <body>
   <div class="ambient-bg"></div>
@@ -30,6 +31,7 @@
         </div>
 
         <div class="header-actions">
+          <button id="notifyToggleBtn" type="button" class="icon-btn" aria-label="開啟手機提示" title="開啟手機日程提示">🔔</button>
           <button id="themeToggleBtn" type="button" class="icon-btn" aria-label="切換深淺色主題" title="切換深色 / 淺色主題">
             <svg id="themeIconSvg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
           </button>
@@ -121,10 +123,7 @@
               <h3 id="selectedDateHeading" class="section-title">12月1日（星期二）</h3>
               <p id="selectedDateSub" class="section-sub">當日日程安排</p>
             </div>
-            <button id="addForSelectedDayBtn" type="button" class="accent-pill-btn">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-              <span>加呢日</span>
-            </button>
+            <button id="addForSelectedDayBtn" type="button" class="big-add-day-btn" aria-label="新增當日日程" title="新增當日日程">+</button>
           </div>
 
           <div class="filter-row">
@@ -481,12 +480,12 @@
           <input id="evTitle" type="text" placeholder="例如：放工一齊食飯 / 早班 09-18" class="form-input" required />
         </div>
 
-        <div id="batchDatesSummary" class="hidden glass-elevated" style="padding:10px 12px;font-size:12px;font-weight:600;color:#34d399;"></div>
-
-        <!-- Non-overlapping Date & Time layout for iPhone -->
-        <div id="singleDateWrap">
-          <label for="evDate" class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">開始日期</label>
-          <input id="evDate" type="date" class="form-input" required />
+        <div>
+          <label class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">日期（撳入去可單選或多選）</label>
+          <button id="openDatePickerBtn" type="button" class="form-input" style="text-align:left;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span id="pickedDatesLabel">2026年12月1日</span>
+            <span id="pickedDatesBadge" class="badge pill-me" style="flex-shrink:0;">1 日</span>
+          </button>
         </div>
 
         <div class="grid-2">
@@ -497,39 +496,6 @@
           <div style="min-width:0;">
             <label for="evEndTime" class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">結束時間（選填）</label>
             <input id="evEndTime" type="time" value="" class="form-input" />
-          </div>
-        </div>
-
-        <!-- Multi-day / Repeat inside Modal -->
-        <div id="repeatModeWrap">
-          <label class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">多日 / 重複加入</label>
-          <div class="grid-3">
-            <button type="button" data-repeat="none" class="repeat-btn seg-btn active-indigo">只加呢一日</button>
-            <button type="button" data-repeat="range" class="repeat-btn seg-btn">連續多日</button>
-            <button type="button" data-repeat="weekly" class="repeat-btn seg-btn">逢星期幾</button>
-          </div>
-          <div id="repeatRangeBox" class="hidden" style="margin-top:8px;">
-            <label for="evEndDate" class="section-sub" style="display:block;margin-bottom:4px;">去到邊日結束？</label>
-            <input id="evEndDate" type="date" class="form-input" />
-          </div>
-          <div id="repeatWeeklyBox" class="hidden" style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
-            <div style="display:flex;gap:4px;flex-wrap:wrap;">
-              <button type="button" data-wd="1" class="wd-btn mini-btn">一</button>
-              <button type="button" data-wd="2" class="wd-btn mini-btn">二</button>
-              <button type="button" data-wd="3" class="wd-btn mini-btn">三</button>
-              <button type="button" data-wd="4" class="wd-btn mini-btn">四</button>
-              <button type="button" data-wd="5" class="wd-btn mini-btn">五</button>
-              <button type="button" data-wd="6" class="wd-btn mini-btn">六</button>
-              <button type="button" data-wd="0" class="wd-btn mini-btn">日</button>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span class="section-sub">重複幾多星期：</span>
-              <select id="repeatWeeksCount" class="form-input" style="width:auto;padding:6px 10px;">
-                <option value="2">2 星期</option>
-                <option value="4" selected>4 星期（約1個月）</option>
-                <option value="8">8 星期（約2個月）</option>
-              </select>
-            </div>
           </div>
         </div>
 
@@ -545,20 +511,43 @@
     </div>
   </div>
 
+  <!-- Custom Multi / Single Date Picker Popover -->
+  <div id="datePickerModal" class="picker-popover hidden">
+    <div class="glass-card picker-card">
+      <div class="section-head" style="margin-bottom:8px;">
+        <span id="dpMonthTitle" style="font-size:15px;font-weight:800;">2026年 12月</span>
+        <div style="display:flex;gap:6px;">
+          <button id="dpPrevMonthBtn" type="button" class="icon-btn" aria-label="上個月">‹</button>
+          <button id="dpNextMonthBtn" type="button" class="icon-btn" aria-label="下個月">›</button>
+        </div>
+      </div>
+      <div class="weekdays-grid" style="margin-bottom:2px;">
+        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+      </div>
+      <div id="dpGrid" class="picker-grid"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid var(--border-subtle);">
+        <button id="dpResetBtn" type="button" class="mini-btn" style="padding:8px 14px;border-radius:999px;">重設</button>
+        <button id="dpMultiToggleBtn" type="button" class="mini-btn active-batch" style="padding:8px 14px;border-radius:999px;">多天：開</button>
+        <button id="dpDoneBtn" type="button" class="primary-btn" style="padding:8px 16px;border-radius:999px;">✓ 確定</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="glass-card toast hidden"></div>
 
   <!-- Modular Scripts (Cache-Busted v=5) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/sync-config.js?v=17"></script>
-  <script src="js/state.js?v=17"></script>
-  <script src="js/sync.js?v=17"></script>
-  <script src="js/lunar.js?v=17"></script>
-  <script src="js/calendar.js?v=17"></script>
-  <script src="js/week.js?v=17"></script>
-  <script src="js/shared.js?v=17"></script>
-  <script src="js/modal.js?v=17"></script>
-  <script src="js/admin.js?v=17"></script>
-  <script src="js/app.js?v=17"></script>
+  <script src="js/sync-config.js?v=19"></script>
+  <script src="js/state.js?v=19"></script>
+  <script src="js/sync.js?v=19"></script>
+  <script src="js/lunar.js?v=19"></script>
+  <script src="js/calendar.js?v=19"></script>
+  <script src="js/week.js?v=19"></script>
+  <script src="js/shared.js?v=19"></script>
+  <script src="js/modal.js?v=19"></script>
+  <script src="js/admin.js?v=19"></script>
+  <script src="js/notify.js?v=19"></script>
+  <script src="js/app.js?v=19"></script>
 </body>
 </html>

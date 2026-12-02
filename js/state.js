@@ -46,6 +46,8 @@ window.CoupleApp = window.CoupleApp || {};
 
   App.defaultState = {
     theme: 'dark',
+    notifyEnabled: false,
+    notifyLeadMin: 15,
     currentRole: 'me',
     activeTab: 'calendar',
     viewYear: 2026,

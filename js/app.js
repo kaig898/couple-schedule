@@ -148,6 +148,9 @@
       App.saveState();
       App.renderDayEvents();
       App.renderWeekView();
+    } else if (action === 'alarm') {
+      const ev = App.state.events.find(x => x.id === id);
+      if (ev && App.exportEventIcs) App.exportEventIcs(ev);
     } else if (action === 'edit') {
       App.openEventModal(id);
     } else if (action === 'delete') {
@@ -283,6 +286,7 @@
         App.saveState();
         App.renderAll();
   if (App.startAutoSync) App.startAutoSync();
+  if (App.startNotifyWatcher) App.startNotifyWatcher();
   if (window.innerWidth < 900 && App.state.activeTab === 'calendar') {
     App.setFullscreen(true);
   }
@@ -300,6 +304,7 @@
     App.saveState();
     App.renderAll();
   if (App.startAutoSync) App.startAutoSync();
+  if (App.startNotifyWatcher) App.startNotifyWatcher();
   if (window.innerWidth < 900 && App.state.activeTab === 'calendar') {
     App.setFullscreen(true);
   }
@@ -415,6 +420,7 @@
       App.saveState();
       App.renderAll();
   if (App.startAutoSync) App.startAutoSync();
+  if (App.startNotifyWatcher) App.startNotifyWatcher();
   if (window.innerWidth < 900 && App.state.activeTab === 'calendar') {
     App.setFullscreen(true);
   }
@@ -453,9 +459,14 @@
     });
   }
 
+  const nBtn = document.getElementById('notifyToggleBtn');
+  if (nBtn && App.requestNotifyPermission) {
+    nBtn.addEventListener('click', App.requestNotifyPermission);
+  }
   App.initModalEvents();
   App.renderAll();
   if (App.startAutoSync) App.startAutoSync();
+  if (App.startNotifyWatcher) App.startNotifyWatcher();
   if (window.innerWidth < 900 && App.state.activeTab === 'calendar') {
     App.setFullscreen(true);
   }

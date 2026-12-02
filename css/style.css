@@ -586,3 +586,64 @@ html.light-theme .pill-countdown { color: #be185d; }
 html.light-theme .pill-todo { color: #b45309; }
 .border-countdown { border-left-color: #ec4899; }
 .border-todo { border-left-color: #f59e0b; }
+
+.big-add-day-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--accent-grad);
+  color: #fff;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(99, 102, 241, 0.28);
+}
+.picker-popover {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.picker-card {
+  width: 100%;
+  max-width: 340px;
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+.picker-day {
+  height: 38px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+}
+.picker-day.today {
+  background: rgba(99, 102, 241, 0.16);
+  color: #6366f1;
+  font-weight: 800;
+}
+.picker-day.picked {
+  background: var(--accent-grad);
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+}

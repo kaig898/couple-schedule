@@ -252,6 +252,7 @@
             </div>
           </div>
           <div class="event-actions">
+            <button type="button" data-action="alarm" data-id="${ev.id}" class="action-icon-btn" aria-label="加落手機響鈴提醒" title="加落 iPhone 日曆響鈴">🔔</button>
             <button type="button" data-action="edit" data-id="${ev.id}" class="action-icon-btn" aria-label="編輯">✏️</button>
             <button type="button" data-action="delete" data-id="${ev.id}" class="action-icon-btn" aria-label="刪除">🗑️</button>
           </div>
