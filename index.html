@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CoupleSync" />
   <title>CoupleSync — 我哋一家嘅日程表</title>
-  <link rel="stylesheet" href="css/style.css?v=8" />
+  <link rel="stylesheet" href="css/style.css?v=10" />
 </head>
 <body>
   <div class="ambient-bg"></div>
@@ -92,15 +92,6 @@
             <button type="button" data-cal-owner="both" class="chip">👨‍👩‍👦 一家</button>
             <button type="button" data-cal-type="shift" class="chip">💼 上班表</button>
             <button type="button" data-cal-type="school" class="chip">🎒 番學活動</button>
-          </div>
-
-          <!-- Safe Batch Bar (No accidental delete button here!) -->
-          <div id="batchBar" class="batch-bar hidden">
-            <span id="batchCountText" style="font-size:12px;font-weight:700;">已揀 0 日</span>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button id="batchClearBtn" type="button" class="mini-btn">取消選取</button>
-              <button id="batchAddBtn" type="button" class="primary-btn" style="padding:6px 12px;">+ 批量新增</button>
-            </div>
           </div>
 
           <div class="weekdays-grid">
@@ -520,17 +511,26 @@
     </div>
   </div>
 
+  <!-- Floating Batch Bar (Never shifts calendar layout) -->
+  <div id="batchBar" class="batch-bar hidden">
+    <span id="batchCountText" style="font-size:13px;font-weight:700;color:#34d399;">已揀 0 日</span>
+    <div style="display:flex;gap:6px;">
+      <button id="batchClearBtn" type="button" class="mini-btn" style="padding:7px 12px;">取消</button>
+      <button id="batchAddBtn" type="button" class="primary-btn" style="padding:7px 14px;">+ 批量新增</button>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="glass-card toast hidden"></div>
 
   <!-- Modular Scripts (Cache-Busted v=5) -->
-  <script src="js/state.js?v=8"></script>
-  <script src="js/lunar.js?v=8"></script>
-  <script src="js/calendar.js?v=8"></script>
-  <script src="js/week.js?v=8"></script>
-  <script src="js/shared.js?v=8"></script>
-  <script src="js/modal.js?v=8"></script>
-  <script src="js/admin.js?v=8"></script>
-  <script src="js/app.js?v=8"></script>
+  <script src="js/state.js?v=10"></script>
+  <script src="js/lunar.js?v=10"></script>
+  <script src="js/calendar.js?v=10"></script>
+  <script src="js/week.js?v=10"></script>
+  <script src="js/shared.js?v=10"></script>
+  <script src="js/modal.js?v=10"></script>
+  <script src="js/admin.js?v=10"></script>
+  <script src="js/app.js?v=10"></script>
 </body>
 </html>

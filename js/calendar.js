@@ -81,17 +81,17 @@
       }
       topRow.appendChild(leftGrp);
 
-      if (dayEvents.length > 2) {
+      if (dayEvents.length > 3) {
         const more = document.createElement('span');
         more.className = 'day-more';
-        more.textContent = `+${dayEvents.length - 2}`;
+        more.textContent = `+${dayEvents.length - 3}`;
         topRow.appendChild(more);
       }
       btn.appendChild(topRow);
 
       const pillsWrap = document.createElement('div');
       pillsWrap.className = 'day-pills';
-      dayEvents.slice(0, 2).forEach(ev => {
+      dayEvents.slice(0, 3).forEach(ev => {
         const meta = App.getOwnerMeta(ev.owner);
         const pill = document.createElement('div');
         pill.className = `day-pill ${meta.pillCls}`;
