@@ -27,6 +27,14 @@
     } catch (e) {}
   };
 
+  function buildHeaders(key, extra) {
+    const h = { 'apikey': key };
+    if (key && key.startsWith('eyJ')) {
+      h['Authorization'] = `Bearer ${key}`;
+    }
+    return Object.assign(h, extra || {});
+  }
+
   function updateSyncBadge(statusText, ok) {
     const badge = document.querySelector('.live-badge');
     if (!badge) return;
@@ -86,10 +94,7 @@
     try {
       const endpoint = `${cfg.url}/rest/v1/family_store?room_id=eq.${encodeURIComponent(cfg.roomId)}&select=payload,updated_at`;
       const res = await fetch(endpoint, {
-        headers: {
-          'apikey': cfg.key,
-          'Authorization': `Bearer ${cfg.key}`
-        }
+        headers: buildHeaders(cfg.key)
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const rows = await res.json();
@@ -123,12 +128,10 @@
       const endpoint = `${cfg.url}/rest/v1/family_store`;
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: {
-          'apikey': cfg.key,
-          'Authorization': `Bearer ${cfg.key}`,
+        headers: buildHeaders(cfg.key, {
           'Content-Type': 'application/json',
           'Prefer': 'resolution=merge-duplicates,return=representation'
-        },
+        }),
         body: JSON.stringify({
           room_id: cfg.roomId,
           payload: extractSyncPayload(),
