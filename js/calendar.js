@@ -1,8 +1,56 @@
 (function (App) {
-  function filterByCalendarMode(eventsList) {
+  function getCombinedDayItems(dateStr) {
+    const st = App.state;
+    const items = [];
+
+    // 1. Regular events / shifts / school
+    (st.events || []).forEach(e => {
+      if (e.date === dateStr) {
+        items.push({ ...e, _kind: 'event', type: e.type || 'event' });
+      }
+    });
+
+    // 2. Important Countdowns
+    (st.countdowns || []).forEach(cd => {
+      if (cd.date === dateStr) {
+        items.push({
+          id: cd.id,
+          _kind: 'countdown',
+          type: 'countdown',
+          owner: 'both',
+          title: '🎉 ' + cd.title,
+          rawTitle: cd.title,
+          date: cd.date,
+          time: '全日',
+          done: false
+        });
+      }
+    });
+
+    // 3. Dated To-Dos
+    (st.todos || []).forEach(td => {
+      if (td.date === dateStr) {
+        items.push({
+          id: td.id,
+          _kind: 'todo',
+          type: 'todo',
+          owner: td.assignee || 'both',
+          title: (td.done ? '✓ ' : '📝 ') + td.text,
+          rawTitle: td.text,
+          date: td.date,
+          time: '待辦',
+          done: !!td.done
+        });
+      }
+    });
+
+    return items.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+  }
+
+  function filterByCalendarMode(itemsList) {
     const owners = App.state.calOwners || [];
     const types = App.state.calTypes || [];
-    return eventsList.filter(e => {
+    return itemsList.filter(e => {
       const ownerOk = owners.length === 0 || owners.includes(e.owner);
       const typeOk = types.length === 0 || types.includes(e.type || 'event');
       return ownerOk && typeOk;
@@ -40,11 +88,8 @@
 
     for (let day = 1; day <= daysInMonth; day++) {
       const dateStr = `${st.viewYear}-${String(st.viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      const dayEvents = filterByCalendarMode(
-        st.events.filter(e => e.date === dateStr)
-      ).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+      const dayEvents = filterByCalendarMode(getCombinedDayItems(dateStr));
       const isSelected = st.selectedDate === dateStr;
-      
       const isToday = App.TODAY_STR === dateStr;
 
       const btn = document.createElement('button');
@@ -83,9 +128,15 @@
       const pillsWrap = document.createElement('div');
       pillsWrap.className = 'day-pills';
       dayEvents.slice(0, maxPills).forEach(ev => {
-        const meta = App.getOwnerMeta(ev.owner);
         const pill = document.createElement('div');
-        pill.className = `day-pill ${meta.pillCls}`;
+        if (ev._kind === 'countdown') {
+          pill.className = 'day-pill pill-countdown';
+        } else if (ev._kind === 'todo') {
+          pill.className = 'day-pill pill-todo';
+          if (ev.done) pill.style.opacity = '0.55';
+        } else {
+          pill.className = `day-pill ${App.getOwnerMeta(ev.owner).pillCls}`;
+        }
         pill.textContent = ev.title;
         pillsWrap.appendChild(pill);
       });
@@ -130,9 +181,7 @@
     });
 
     const listEl = document.getElementById('dayEventsList');
-    let filtered = st.events
-      .filter(e => e.date === st.selectedDate)
-      .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+    let filtered = getCombinedDayItems(st.selectedDate);
 
     if (st.filterOwner !== 'all') {
       filtered = filtered.filter(e => e.owner === st.filterOwner);
@@ -145,6 +194,45 @@
 
     listEl.innerHTML = filtered.map(ev => {
       const meta = App.getOwnerMeta(ev.owner);
+      if (ev._kind === 'countdown') {
+        return `
+          <div class="event-card border-countdown">
+            <div class="event-main">
+              <div style="min-width:0;flex:1;">
+                <div class="event-meta">
+                  <span class="badge pill-countdown">🎉 重要日子</span>
+                </div>
+                <p class="event-title">${App.escapeHtml(ev.rawTitle)}</p>
+              </div>
+            </div>
+            <div class="event-actions">
+              <button type="button" data-action="del-cd" data-id="${ev.id}" class="action-icon-btn" aria-label="刪除">🗑️</button>
+            </div>
+          </div>
+        `;
+      }
+      if (ev._kind === 'todo') {
+        return `
+          <div class="event-card border-todo ${ev.done ? 'done' : ''}">
+            <div class="event-main">
+              <button type="button" data-action="toggle-todo" data-id="${ev.id}" class="check-box ${ev.done ? 'checked' : ''}" aria-label="標記完成">
+                ${ev.done ? '✓' : ''}
+              </button>
+              <div style="min-width:0;flex:1;">
+                <div class="event-meta">
+                  <span class="badge pill-todo">📝 共同待辦</span>
+                  <span class="badge ${meta.pillCls}">${meta.label}</span>
+                </div>
+                <p class="event-title ${ev.done ? 'done-text' : ''}">${App.escapeHtml(ev.rawTitle)}</p>
+              </div>
+            </div>
+            <div class="event-actions">
+              <button type="button" data-action="del-todo" data-id="${ev.id}" class="action-icon-btn" aria-label="刪除">🗑️</button>
+            </div>
+          </div>
+        `;
+      }
+
       const addedByLabel = App.getOwnerMeta(ev.addedBy === 'wife' ? 'wife' : 'me').name + '加入';
       return `
         <div class="event-card ${meta.borderCls} ${ev.done ? 'done' : ''}">
@@ -171,5 +259,4 @@
       `;
     }).join('');
   };
-
 })(window.CoupleApp);

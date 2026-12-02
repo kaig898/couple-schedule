@@ -36,6 +36,8 @@
     App.renderWeekView();
     App.renderCountdowns();
     App.renderTodos();
+    const tdDateEl = document.getElementById('todoDate');
+    if (tdDateEl && !tdDateEl.value) tdDateEl.value = App.state.selectedDate || App.TODAY_STR;
     if (App.renderExpenses) App.renderExpenses();
     if (App.renderAdminPanel) App.renderAdminPanel();
   };
@@ -152,10 +154,22 @@
       App.state.events = App.state.events.filter(x => x.id !== id);
       App.saveState();
       App.renderAll();
-  if (window.innerWidth < 900 && App.state.activeTab === 'calendar') {
-    App.setFullscreen(true);
-  }
       App.showToast('已刪除日程');
+    } else if (action === 'toggle-todo') {
+      const td = App.state.todos.find(t => t.id === id);
+      if (td) td.done = !td.done;
+      App.saveState();
+      App.renderAll();
+    } else if (action === 'del-todo') {
+      App.state.todos = App.state.todos.filter(t => t.id !== id);
+      App.saveState();
+      App.renderAll();
+      App.showToast('已刪除待辦');
+    } else if (action === 'del-cd') {
+      App.state.countdowns = App.state.countdowns.filter(c => c.id !== id);
+      App.saveState();
+      App.renderAll();
+      App.showToast('已刪除重要日子');
     }
   });
 
@@ -200,8 +214,8 @@
     e.target.reset();
     e.target.classList.add('hidden');
     App.saveState();
-    App.renderCountdowns();
-    App.showToast('已新增重要倒數日');
+    App.renderAll();
+    App.showToast('已新增重要日子並顯示於月曆');
   });
 
   document.getElementById('countdownList').addEventListener('click', e => {
@@ -209,18 +223,20 @@
     if (!btn) return;
     App.state.countdowns = App.state.countdowns.filter(c => c.id !== btn.dataset.delCd);
     App.saveState();
-    App.renderCountdowns();
+    App.renderAll();
   });
 
   document.getElementById('todoForm').addEventListener('submit', e => {
     e.preventDefault();
     const text = document.getElementById('todoInput').value.trim();
     const assignee = document.getElementById('todoAssignee').value;
+    const date = (document.getElementById('todoDate').value || App.TODAY_STR).trim();
     if (!text) return;
-    App.state.todos.unshift({ id: 'td_' + Date.now(), text, assignee, done: false });
+    App.state.todos.unshift({ id: 'td_' + Date.now(), text, assignee, date, done: false });
     document.getElementById('todoInput').value = '';
     App.saveState();
-    App.renderTodos();
+    App.renderAll();
+    App.showToast('已加入待辦並顯示於月曆');
   });
 
   document.getElementById('todoList').addEventListener('click', e => {
@@ -229,14 +245,14 @@
       const td = App.state.todos.find(t => t.id === toggleBtn.dataset.toggleTodo);
       if (td) td.done = !td.done;
       App.saveState();
-      App.renderTodos();
+      App.renderAll();
       return;
     }
     const delBtn = e.target.closest('button[data-del-todo]');
     if (delBtn) {
       App.state.todos = App.state.todos.filter(t => t.id !== delBtn.dataset.delTodo);
       App.saveState();
-      App.renderTodos();
+      App.renderAll();
     }
   });
 
@@ -266,6 +282,7 @@
         if (Array.isArray(parsed.countdowns)) App.state.countdowns = parsed.countdowns;
         App.saveState();
         App.renderAll();
+  if (App.startAutoSync) App.startAutoSync();
   if (window.innerWidth < 900 && App.state.activeTab === 'calendar') {
     App.setFullscreen(true);
   }
@@ -282,6 +299,7 @@
     App.state = JSON.parse(JSON.stringify(App.defaultState));
     App.saveState();
     App.renderAll();
+  if (App.startAutoSync) App.startAutoSync();
   if (window.innerWidth < 900 && App.state.activeTab === 'calendar') {
     App.setFullscreen(true);
   }
@@ -396,6 +414,7 @@
       const removed = before - App.state.events.length;
       App.saveState();
       App.renderAll();
+  if (App.startAutoSync) App.startAutoSync();
   if (window.innerWidth < 900 && App.state.activeTab === 'calendar') {
     App.setFullscreen(true);
   }
@@ -436,6 +455,7 @@
 
   App.initModalEvents();
   App.renderAll();
+  if (App.startAutoSync) App.startAutoSync();
   if (window.innerWidth < 900 && App.state.activeTab === 'calendar') {
     App.setFullscreen(true);
   }

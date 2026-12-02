@@ -18,6 +18,13 @@
   }
 
   App.applyDynamicLabels = function () {
+    if (App.getSyncConfig) {
+      const sc = App.getSyncConfig();
+      const setS = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      setS('admSyncUrl', sc.url);
+      setS('admSyncKey', sc.key);
+      setS('admSyncRoom', sc.roomId);
+    }
     const cfg = App.state.config;
     const r = cfg.roles;
     const f = cfg.features || {};
@@ -112,6 +119,13 @@
     if (consoleWrap) consoleWrap.classList.toggle('hidden', !unlocked);
     if (!unlocked) return;
 
+    if (App.getSyncConfig) {
+      const sc = App.getSyncConfig();
+      const setS = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      setS('admSyncUrl', sc.url);
+      setS('admSyncKey', sc.key);
+      setS('admSyncRoom', sc.roomId);
+    }
     const cfg = App.state.config;
     const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
     setVal('admAppTitle', cfg.appTitle);
@@ -153,6 +167,31 @@
   };
 
   App.initAdminEvents = function () {
+
+    const syncForm = document.getElementById('admSyncForm');
+    if (syncForm) {
+      syncForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        const url = document.getElementById('admSyncUrl').value;
+        const key = document.getElementById('admSyncKey').value;
+        const room = document.getElementById('admSyncRoom').value;
+        if (App.saveSyncConfig) App.saveSyncConfig(url, key, room);
+        if (App.startAutoSync) App.startAutoSync();
+        const ok = App.pullFromCloud ? await App.pullFromCloud(false) : false;
+        if (ok) App.showToast('雲端同步連線成功！');
+      });
+    }
+
+    const forcePushBtn = document.getElementById('admForcePushBtn');
+    if (forcePushBtn) {
+      forcePushBtn.addEventListener('click', async () => {
+        if (App.pushToCloud) {
+          const ok = await App.pushToCloud(false);
+          if (!ok) App.showToast('請先填好 Supabase URL 同 Key');
+        }
+      });
+    }
+
     const loginForm = document.getElementById('adminLoginForm');
     if (loginForm) {
       loginForm.addEventListener('submit', e => {
@@ -185,7 +224,14 @@
     if (form) {
       form.addEventListener('submit', e => {
         e.preventDefault();
-        const cfg = App.state.config;
+        if (App.getSyncConfig) {
+      const sc = App.getSyncConfig();
+      const setS = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      setS('admSyncUrl', sc.url);
+      setS('admSyncKey', sc.key);
+      setS('admSyncRoom', sc.roomId);
+    }
+    const cfg = App.state.config;
         cfg.appTitle = document.getElementById('admAppTitle').value.trim() || 'CoupleSync';
         cfg.appSubtitle = document.getElementById('admAppSub').value.trim() || '一家三口日程';
         cfg.addBtnText = document.getElementById('admAddBtnText').value.trim() || '新增';

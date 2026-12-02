@@ -75,9 +75,9 @@ window.CoupleApp = window.CoupleApp || {};
       { id: 'ev_6', title: '週末行山 + 飲早茶', date: '2026-12-05', time: '09:30', owner: 'both', type: 'event', addedBy: 'me', location: '大潭山郊野公園', done: false }
     ],
     todos: [
-      { id: 'td_1', text: '買鮮奶同雞蛋', assignee: 'me', done: false },
-      { id: 'td_2', text: '交今個月水電費', assignee: 'wife', done: true },
-      { id: 'td_3', text: '夾聖誕節去邊度食飯', assignee: 'both', done: false }
+      { id: 'td_1', text: '買鮮奶同雞蛋', assignee: 'wife', date: '2026-12-03', done: false },
+      { id: 'td_2', text: '交今個月水電費', assignee: 'me', date: '2026-12-01', done: true },
+      { id: 'td_3', text: '夾聖誕節去邊度食飯', assignee: 'both', date: '2026-12-05', done: false }
     ],
     countdowns: [
       { id: 'cd_1', title: '結婚週年紀念日', date: '2026-12-20' },
@@ -130,6 +130,7 @@ window.CoupleApp = window.CoupleApp || {};
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(App.state));
     } catch (e) {}
+    if (App.pushToCloud) App.pushToCloud(true);
   };
 
   App.escapeHtml = function (str) {

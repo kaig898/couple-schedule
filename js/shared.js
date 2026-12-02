@@ -49,7 +49,10 @@
         <div class="glass-elevated" style="padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
             <button type="button" data-toggle-todo="${td.id}" class="check-box ${td.done ? 'checked' : ''}">${td.done ? '✓' : ''}</button>
-            <span style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${td.done ? 'text-decoration:line-through;opacity:0.5;' : ''}">${App.escapeHtml(td.text)}</span>
+            <div style="min-width:0;flex:1;">
+              <p style="margin:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${td.done ? 'text-decoration:line-through;opacity:0.5;' : ''}">${App.escapeHtml(td.text)}</p>
+              ${td.date ? `<p style="margin:2px 0 0;font-size:11px;color:var(--text-secondary);">📅 ${App.escapeHtml(td.date)}</p>` : ''}
+            </div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
             <span class="badge ${meta.pillCls}">${meta.label}</span>

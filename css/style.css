@@ -579,3 +579,10 @@ body.cal-fullscreen .day-pill {
   padding: 2px 3px;
   line-height: 1.2;
 }
+
+.pill-countdown { background: rgba(236, 72, 153, 0.24); color: #f9a8d4; border-color: rgba(236, 72, 153, 0.45); }
+.pill-todo { background: rgba(245, 158, 11, 0.20); color: #fcd34d; border-color: rgba(245, 158, 11, 0.40); }
+html.light-theme .pill-countdown { color: #be185d; }
+html.light-theme .pill-todo { color: #b45309; }
+.border-countdown { border-left-color: #ec4899; }
+.border-todo { border-left-color: #f59e0b; }
