@@ -3,6 +3,8 @@
   let lastRemoteUpdatedAt = null;
   let syncTimer = null;
   let isSyncing = false;
+  let cachedClient = null;
+  let cachedClientSig = '';
 
   App.getSyncConfig = function () {
     const fileCfg = window.COUPLE_SYNC_CONFIG || {};
@@ -24,15 +26,19 @@
         key: (key || '').trim(),
         roomId: (roomId || 'jason-family-2026').trim()
       }));
+      cachedClient = null;
+      cachedClientSig = '';
     } catch (e) {}
   };
 
-  function buildHeaders(key, extra) {
-    const h = { 'apikey': key };
-    if (key && key.startsWith('eyJ')) {
-      h['Authorization'] = `Bearer ${key}`;
+  function getClient(cfg) {
+    if (!window.supabase || !window.supabase.createClient) return null;
+    const sig = `${cfg.url}|${cfg.key}`;
+    if (!cachedClient || cachedClientSig !== sig) {
+      cachedClient = window.supabase.createClient(cfg.url, cfg.key);
+      cachedClientSig = sig;
     }
-    return Object.assign(h, extra || {});
+    return cachedClient;
   }
 
   function updateSyncBadge(statusText, ok) {
@@ -91,30 +97,35 @@
       updateSyncBadge('本機', false);
       return false;
     }
+    const client = getClient(cfg);
+    if (!client) {
+      updateSyncBadge('SDK未載入', false);
+      return false;
+    }
     try {
-      const endpoint = `${cfg.url}/rest/v1/family_store?room_id=eq.${encodeURIComponent(cfg.roomId)}&select=payload,updated_at`;
-      const res = await fetch(endpoint, {
-        headers: buildHeaders(cfg.key)
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const rows = await res.json();
-      if (rows && rows.length > 0) {
-        const row = rows[0];
-        if (row.updated_at !== lastRemoteUpdatedAt) {
-          lastRemoteUpdatedAt = row.updated_at;
-          applyRemotePayload(row.payload);
+      const { data, error } = await client
+        .from('family_store')
+        .select('payload, updated_at')
+        .eq('room_id', cfg.roomId)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (data) {
+        if (data.updated_at !== lastRemoteUpdatedAt) {
+          lastRemoteUpdatedAt = data.updated_at;
+          applyRemotePayload(data.payload);
           if (App.renderAll) App.renderAll();
           if (!silent) App.showToast('已從雲端同步最新日程');
         }
         updateSyncBadge('雲端同步', true);
       } else {
-        // First time: seed cloud with current local data
         await App.pushToCloud(true);
       }
       return true;
     } catch (e) {
       updateSyncBadge('離線', false);
-      if (!silent) App.showToast('雲端連線失敗，請檢查 Supabase 設定');
+      if (!silent) App.showToast('雲端同步失敗：' + (e.message || '請檢查設定'));
       return false;
     }
   };
@@ -122,29 +133,23 @@
   App.pushToCloud = async function (silent) {
     const cfg = App.getSyncConfig();
     if (!cfg.url || !cfg.key || isSyncing) return false;
+    const client = getClient(cfg);
+    if (!client) return false;
     isSyncing = true;
     try {
       const nowIso = new Date().toISOString();
-      const endpoint = `${cfg.url}/rest/v1/family_store`;
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: buildHeaders(cfg.key, {
-          'Content-Type': 'application/json',
-          'Prefer': 'resolution=merge-duplicates,return=representation'
-        }),
-        body: JSON.stringify({
+      const { data, error } = await client
+        .from('family_store')
+        .upsert({
           room_id: cfg.roomId,
           payload: extractSyncPayload(),
           updated_at: nowIso
-        })
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const rows = await res.json();
-      if (rows && rows[0] && rows[0].updated_at) {
-        lastRemoteUpdatedAt = rows[0].updated_at;
-      } else {
-        lastRemoteUpdatedAt = nowIso;
-      }
+        }, { onConflict: 'room_id' })
+        .select('updated_at')
+        .single();
+
+      if (error) throw error;
+      lastRemoteUpdatedAt = (data && data.updated_at) || nowIso;
       updateSyncBadge('已同步', true);
       if (!silent) App.showToast('已同步到雲端');
       return true;
