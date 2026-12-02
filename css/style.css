@@ -301,17 +301,20 @@ main.container { position: relative; z-index: 1; padding-top: 16px; padding-bott
 .day-more { font-size: 9px; font-weight: 700; color: var(--text-secondary); }
 .day-pills { display: flex; flex-direction: column; gap: 2px; width: 100%; min-width: 0; }
 .day-pill {
-  padding: 2px 4px;
+  padding: 2px 3px;
   border-radius: 5px;
   font-size: 10px;
   font-weight: 600;
-  line-height: 1.3;
-  white-space: nowrap;
+  line-height: 1.18;
+  white-space: normal;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
   border: 1px solid transparent;
 }
-@media (min-width: 640px) { .day-pill { font-size: 11px; padding: 2px 5px; } }
+@media (min-width: 640px) { .day-pill { font-size: 11px; padding: 3px 5px; } }
 .pill-me { background: rgba(99, 102, 241, 0.22); color: #a5b4fc; border-color: rgba(99, 102, 241, 0.35); }
 .pill-wife { background: rgba(244, 63, 94, 0.22); color: #fda4af; border-color: rgba(244, 63, 94, 0.35); }
 .pill-son { background: rgba(14, 165, 233, 0.22); color: #7dd3fc; border-color: rgba(14, 165, 233, 0.35); }
@@ -507,10 +510,22 @@ body.cal-fullscreen main.container {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 6px;
+  padding: 2px;
   max-width: 100%;
   height: 100dvh;
   overflow: hidden;
+}
+.cal-scroll-wrap {
+  width: 100%;
+  overflow-x: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.cal-scroll-wrap.cal-wide .weekdays-grid,
+.cal-scroll-wrap.cal-wide .days-grid {
+  min-width: 660px;
 }
 body.cal-fullscreen #tab-calendar,
 body.cal-fullscreen .cal-layout {
@@ -526,16 +541,14 @@ body.cal-fullscreen #calMainCard {
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  padding: 8px 6px;
-  border-radius: 16px;
+  padding: 6px 3px;
+  border-radius: 12px;
 }
 body.cal-fullscreen #calAgendaCard,
 body.cal-fullscreen #searchBarWrap,
 body.cal-fullscreen #searchResultsBox,
 body.cal-fullscreen .cal-legend,
-body.cal-fullscreen #batchModeBtn {
-  display: none !important;
-}
+
 body.cal-fullscreen .section-head {
   margin-bottom: 6px;
 }
@@ -553,13 +566,13 @@ body.cal-fullscreen .days-grid {
   flex: 1;
   min-height: 0;
   grid-auto-rows: minmax(0, 1fr);
-  gap: 3px;
+  gap: 2px;
 }
 body.cal-fullscreen .day-cell {
   min-height: 0;
   height: 100%;
   padding: 3px 2px;
-  border-radius: 9px;
+  border-radius: 8px;
 }
 body.cal-fullscreen .day-pill {
   font-size: 10px;

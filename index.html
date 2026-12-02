@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CoupleSync" />
   <title>CoupleSync — 我哋一家嘅日程表</title>
-  <link rel="stylesheet" href="css/style.css?v=11" />
+  <link rel="stylesheet" href="css/style.css?v=12" />
 </head>
 <body>
   <div class="ambient-bg"></div>
@@ -66,7 +66,7 @@
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <h2 id="calendarMonthTitle" class="section-title">2026年 12月</h2>
               <button id="goTodayBtn" type="button" class="mini-btn">今日</button>
-              <button id="batchModeBtn" type="button" class="mini-btn">☑️ 批量揀日</button>
+              <button id="toggleWideBtn" type="button" class="mini-btn">↔️ 寬版</button>
               <button id="toggleFullscreenBtn" type="button" class="mini-btn">⛶ 全屏</button>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
@@ -95,10 +95,12 @@
             <button type="button" data-cal-type="school" class="chip">🎒 番學活動</button>
           </div>
 
-          <div class="weekdays-grid">
-            <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+          <div id="calScrollWrap" class="cal-scroll-wrap">
+            <div class="weekdays-grid">
+              <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+            </div>
+            <div id="calendarGrid" class="days-grid"></div>
           </div>
-          <div id="calendarGrid" class="days-grid"></div>
 
           <div class="cal-legend">
             <div id="calLegendItems" class="legend-items" style="flex-wrap:wrap;gap:8px;">
@@ -107,7 +109,7 @@
               <span><span class="legend-dot" style="background:#38bdf8;"></span>仔仔</span>
               <span><span class="legend-dot" style="background:#34d399;"></span>一家</span>
             </div>
-            <span style="color:var(--text-muted);">點兩下或拖曳可批量揀日</span>
+            <span style="color:var(--text-muted);">點兩下日期進入編輯</span>
           </div>
         </div>
 
@@ -265,7 +267,6 @@
             <button type="button" data-feat-key="sharedTab" data-feat-label="清單記帳分頁" class="mini-btn"></button>
             <button type="button" data-feat-key="searchBar" data-feat-label="搜尋日程欄" class="mini-btn"></button>
             <button type="button" data-feat-key="lunar" data-feat-label="農曆顯示" class="mini-btn"></button>
-            <button type="button" data-feat-key="batchSelect" data-feat-label="批量揀日" class="mini-btn"></button>
             <button type="button" data-feat-key="countdowns" data-feat-label="倒數日" class="mini-btn"></button>
             <button type="button" data-feat-key="expenses" data-feat-label="家庭記帳" class="mini-btn"></button>
             <button type="button" data-feat-key="todos" data-feat-label="共同待辦" class="mini-btn"></button>
@@ -512,26 +513,17 @@
     </div>
   </div>
 
-  <!-- Floating Batch Bar (Never shifts calendar layout) -->
-  <div id="batchBar" class="batch-bar hidden">
-    <span id="batchCountText" style="font-size:13px;font-weight:700;color:#34d399;">已揀 0 日</span>
-    <div style="display:flex;gap:6px;">
-      <button id="batchClearBtn" type="button" class="mini-btn" style="padding:7px 12px;">取消</button>
-      <button id="batchAddBtn" type="button" class="primary-btn" style="padding:7px 14px;">+ 批量新增</button>
-    </div>
-  </div>
-
   <!-- Toast Notification -->
   <div id="toast" class="glass-card toast hidden"></div>
 
   <!-- Modular Scripts (Cache-Busted v=5) -->
-  <script src="js/state.js?v=11"></script>
-  <script src="js/lunar.js?v=11"></script>
-  <script src="js/calendar.js?v=11"></script>
-  <script src="js/week.js?v=11"></script>
-  <script src="js/shared.js?v=11"></script>
-  <script src="js/modal.js?v=11"></script>
-  <script src="js/admin.js?v=11"></script>
-  <script src="js/app.js?v=11"></script>
+  <script src="js/state.js?v=12"></script>
+  <script src="js/lunar.js?v=12"></script>
+  <script src="js/calendar.js?v=12"></script>
+  <script src="js/week.js?v=12"></script>
+  <script src="js/shared.js?v=12"></script>
+  <script src="js/modal.js?v=12"></script>
+  <script src="js/admin.js?v=12"></script>
+  <script src="js/app.js?v=12"></script>
 </body>
 </html>
