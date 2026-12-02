@@ -2,6 +2,7 @@ window.CoupleApp = window.CoupleApp || {};
 
 (function (App) {
   const STORAGE_KEY = 'couple_schedule_v1_data';
+  const PERSONAL_UI_KEY = 'couplesync_personal_ui_v1';
   App.TODAY_STR = '2026-12-01';
 
   App.defaultConfig = {
@@ -19,16 +20,15 @@ window.CoupleApp = window.CoupleApp || {};
       sharedTab: true,
       searchBar: true,
       lunar: true,
-      batchSelect: true,
       countdowns: true,
       expenses: true,
       todos: true
     },
     roles: {
-      me: { name: '老公', emoji: '👨🏻' },
-      wife: { name: '老婆', emoji: '👩🏻' },
-      son: { name: '仔仔', emoji: '👦🏻' },
-      both: { name: '一家', emoji: '👨‍👩‍👦' }
+      me: { name: '老公', emoji: '👨🏻', color: '#4f46e5', textColor: '#ffffff' },
+      wife: { name: '老婆', emoji: '👩🏻', color: '#e11d48', textColor: '#ffffff' },
+      son: { name: '仔仔', emoji: '👦🏻', color: '#0284c7', textColor: '#ffffff' },
+      both: { name: '一家', emoji: '👨‍👩‍👦', color: '#059669', textColor: '#ffffff' }
     },
     shiftPresets: [
       { label: '早班 09-18', time: '09:00', icon: '☀️' },
@@ -53,11 +53,10 @@ window.CoupleApp = window.CoupleApp || {};
     viewYear: 2026,
     viewMonth: 11,
     selectedDate: App.TODAY_STR,
-    batchMode: false,
-    batchDates: [],
-    calOwners: [], // empty = all owners; e.g. ['me', 'wife'] = Husband + Wife
-    calTypes: [],  // empty = all types; e.g. ['shift']
+    calOwners: [],
+    calTypes: [],
     filterOwner: 'all',
+    calWide: false,
     weekAnchorDate: App.TODAY_STR,
     config: JSON.parse(JSON.stringify(App.defaultConfig)),
     events: [
@@ -91,10 +90,37 @@ window.CoupleApp = window.CoupleApp || {};
     ]
   };
 
+  App.loadPersonalUI = function () {
+    try {
+      return JSON.parse(localStorage.getItem(PERSONAL_UI_KEY) || '{}');
+    } catch (e) {
+      return {};
+    }
+  };
+
+  App.savePersonalUI = function () {
+    try {
+      localStorage.setItem(PERSONAL_UI_KEY, JSON.stringify({
+        theme: App.state.theme,
+        currentRole: App.state.currentRole,
+        activeTab: App.state.activeTab,
+        calOwners: App.state.calOwners,
+        calTypes: App.state.calTypes,
+        filterOwner: App.state.filterOwner,
+        calWide: !!App.state.calWide,
+        notifyEnabled: !!App.state.notifyEnabled,
+        notifyLeadMin: App.state.notifyLeadMin || 15
+      }));
+    } catch (e) {}
+  };
+
   App.loadState = function () {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return JSON.parse(JSON.stringify(App.defaultState));
+      const ui = App.loadPersonalUI();
+      if (!raw) {
+        return { ...JSON.parse(JSON.stringify(App.defaultState)), ...ui };
+      }
       const parsed = JSON.parse(raw);
       const defCfg = JSON.parse(JSON.stringify(App.defaultConfig));
       const mergedCfg = {
@@ -114,10 +140,11 @@ window.CoupleApp = window.CoupleApp || {};
       return {
         ...JSON.parse(JSON.stringify(App.defaultState)),
         ...parsed,
+        ...ui,
         config: mergedCfg,
-        calOwners: Array.isArray(parsed.calOwners) ? parsed.calOwners : [],
-        calTypes: Array.isArray(parsed.calTypes) ? parsed.calTypes : [],
-        theme: parsed.theme === 'light' ? 'light' : 'dark',
+        calOwners: Array.isArray(ui.calOwners) ? ui.calOwners : (Array.isArray(parsed.calOwners) ? parsed.calOwners : []),
+        calTypes: Array.isArray(ui.calTypes) ? ui.calTypes : (Array.isArray(parsed.calTypes) ? parsed.calTypes : []),
+        theme: (ui.theme || parsed.theme) === 'light' ? 'light' : 'dark',
         events: Array.isArray(parsed.events) ? parsed.events : App.defaultState.events,
         todos: Array.isArray(parsed.todos) ? parsed.todos : App.defaultState.todos,
         countdowns: Array.isArray(parsed.countdowns) ? parsed.countdowns : App.defaultState.countdowns,
@@ -128,11 +155,13 @@ window.CoupleApp = window.CoupleApp || {};
     }
   };
 
-  App.saveState = function () {
+  // saveState(localOnly=true) saves personal UI only without pushing to cloud!
+  App.saveState = function (localOnly) {
+    App.savePersonalUI();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(App.state));
     } catch (e) {}
-    if (App.pushToCloud) App.pushToCloud(true);
+    if (!localOnly && App.pushToCloud) App.pushToCloud(true);
   };
 
   App.escapeHtml = function (str) {
@@ -152,10 +181,10 @@ window.CoupleApp = window.CoupleApp || {};
 
   App.getOwnerMeta = function (owner) {
     const r = (App.state && App.state.config && App.state.config.roles) || App.defaultConfig.roles;
-    if (owner === 'me') return { label: `${r.me.emoji} ${r.me.name}`, name: r.me.name, emoji: r.me.emoji, pillCls: 'pill-me', borderCls: 'border-me' };
-    if (owner === 'wife') return { label: `${r.wife.emoji} ${r.wife.name}`, name: r.wife.name, emoji: r.wife.emoji, pillCls: 'pill-wife', borderCls: 'border-wife' };
-    if (owner === 'son') return { label: `${r.son.emoji} ${r.son.name}`, name: r.son.name, emoji: r.son.emoji, pillCls: 'pill-son', borderCls: 'border-son' };
-    return { label: `${r.both.emoji} ${r.both.name}`, name: r.both.name, emoji: r.both.emoji, pillCls: 'pill-both', borderCls: 'border-both' };
+    if (owner === 'me') return { label: `${r.me.emoji} ${r.me.name}`, name: r.me.name, emoji: r.me.emoji, color: r.me.color || '#4f46e5', textColor: r.me.textColor || '#ffffff', pillCls: 'pill-me', borderCls: 'border-me' };
+    if (owner === 'wife') return { label: `${r.wife.emoji} ${r.wife.name}`, name: r.wife.name, emoji: r.wife.emoji, color: r.wife.color || '#e11d48', textColor: r.wife.textColor || '#ffffff', pillCls: 'pill-wife', borderCls: 'border-wife' };
+    if (owner === 'son') return { label: `${r.son.emoji} ${r.son.name}`, name: r.son.name, emoji: r.son.emoji, color: r.son.color || '#0284c7', textColor: r.son.textColor || '#ffffff', pillCls: 'pill-son', borderCls: 'border-son' };
+    return { label: `${r.both.emoji} ${r.both.name}`, name: r.both.name, emoji: r.both.emoji, color: r.both.color || '#059669', textColor: r.both.textColor || '#ffffff', pillCls: 'pill-both', borderCls: 'border-both' };
   };
 
   let toastTimer = null;

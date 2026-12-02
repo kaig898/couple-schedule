@@ -73,10 +73,10 @@
     const legend = document.getElementById('calLegendItems');
     if (legend) {
       legend.innerHTML = `
-        <span><span class="legend-dot" style="background:#818cf8;"></span>${App.escapeHtml(r.me.name)}</span>
-        <span><span class="legend-dot" style="background:#fb7185;"></span>${App.escapeHtml(r.wife.name)}</span>
-        <span><span class="legend-dot" style="background:#38bdf8;"></span>${App.escapeHtml(r.son.name)}</span>
-        <span><span class="legend-dot" style="background:#34d399;"></span>${App.escapeHtml(r.both.name)}</span>
+        <span><span class="legend-dot" style="background:${App.escapeHtml(r.me.color || '#4f46e5')};"></span>${App.escapeHtml(r.me.name)}</span>
+        <span><span class="legend-dot" style="background:${App.escapeHtml(r.wife.color || '#e11d48')};"></span>${App.escapeHtml(r.wife.name)}</span>
+        <span><span class="legend-dot" style="background:${App.escapeHtml(r.son.color || '#0284c7')};"></span>${App.escapeHtml(r.son.name)}</span>
+        <span><span class="legend-dot" style="background:${App.escapeHtml(r.both.color || '#059669')};"></span>${App.escapeHtml(r.both.name)}</span>
       `;
     }
 
@@ -137,6 +137,10 @@
     setVal('admTabSync', (cfg.tabLabels && cfg.tabLabels.sync) || '');
     setVal('admMeEmoji', cfg.roles.me.emoji);
     setVal('admMeName', cfg.roles.me.name);
+    setVal('admMeColor', cfg.roles.me.color || '#4f46e5');
+    setVal('admWifeColor', cfg.roles.wife.color || '#e11d48');
+    setVal('admSonColor', cfg.roles.son.color || '#0284c7');
+    setVal('admBothColor', cfg.roles.both.color || '#059669');
     setVal('admWifeEmoji', cfg.roles.wife.emoji);
     setVal('admWifeName', cfg.roles.wife.name);
     setVal('admSonEmoji', cfg.roles.son.emoji);
@@ -241,6 +245,10 @@
         cfg.tabLabels.sync = document.getElementById('admTabSync').value.trim() || '⚙️ Admin';
         cfg.roles.me.emoji = document.getElementById('admMeEmoji').value.trim() || '👨🏻';
         cfg.roles.me.name = document.getElementById('admMeName').value.trim() || '老公';
+        cfg.roles.me.color = document.getElementById('admMeColor').value || '#4f46e5';
+        cfg.roles.wife.color = document.getElementById('admWifeColor').value || '#e11d48';
+        cfg.roles.son.color = document.getElementById('admSonColor').value || '#0284c7';
+        cfg.roles.both.color = document.getElementById('admBothColor').value || '#059669';
         cfg.roles.wife.emoji = document.getElementById('admWifeEmoji').value.trim() || '👩🏻';
         cfg.roles.wife.name = document.getElementById('admWifeName').value.trim() || '老婆';
         cfg.roles.son.emoji = document.getElementById('admSonEmoji').value.trim() || '👦🏻';

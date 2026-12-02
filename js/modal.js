@@ -6,8 +6,42 @@
   let dpMonth = 11;
   let dpMulti = true;
   let isEditing = false;
+  let modalColor = '';
+  let modalTextColor = '#ffffff';
+
+  function updateColorUI() {
+    document.querySelectorAll('.ev-color-dot').forEach(btn => {
+      const c = btn.dataset.evColor || '';
+      btn.style.outline = (c === modalColor) ? '2px solid #fff' : 'none';
+      btn.style.outlineOffset = '2px';
+    });
+    const customInput = document.getElementById('evCustomColor');
+    if (customInput) customInput.value = modalColor || App.getOwnerMeta(modalOwner).color;
+    const txtSel = document.getElementById('evTextColor');
+    if (txtSel) txtSel.value = modalTextColor || '#ffffff';
+  }
 
   function updateModalOwnerButtons() {
+    document.querySelectorAll('.ev-color-dot').forEach(btn => {
+      btn.addEventListener('click', () => {
+        modalColor = btn.dataset.evColor || '';
+        updateColorUI();
+      });
+    });
+    const custCol = document.getElementById('evCustomColor');
+    if (custCol) {
+      custCol.addEventListener('input', e => {
+        modalColor = e.target.value;
+        updateColorUI();
+      });
+    }
+    const txtCol = document.getElementById('evTextColor');
+    if (txtCol) {
+      txtCol.addEventListener('change', e => {
+        modalTextColor = e.target.value;
+      });
+    }
+
     document.querySelectorAll('.owner-select-btn').forEach(btn => {
       const ow = btn.dataset.owner;
       btn.className = 'owner-select-btn seg-btn';
@@ -121,6 +155,8 @@
       document.getElementById('evLocation').value = ev.location || '';
       modalOwner = ev.owner;
       modalType = ev.type || 'event';
+      modalColor = ev.color || '';
+      modalTextColor = ev.textColor || '#ffffff';
     } else {
       isEditing = false;
       dpMulti = true;
@@ -133,10 +169,13 @@
       modalOwner = App.state.currentRole;
       const ct = App.state.calTypes || [];
       modalType = ct.length === 1 ? ct[0] : 'event';
+      modalColor = '';
+      modalTextColor = '#ffffff';
     }
     updatePickedDatesUI();
     updateModalOwnerButtons();
     updateModalTypeButtons();
+    updateColorUI();
     modal.classList.remove('hidden');
   };
 
@@ -214,7 +253,7 @@
       if (editId) {
         const idx = App.state.events.findIndex(x => x.id === editId);
         if (idx !== -1) {
-          App.state.events[idx] = { ...App.state.events[idx], title, date: dates[0], time, endTime, location, owner: modalOwner, type: modalType };
+          App.state.events[idx] = { ...App.state.events[idx], title, date: dates[0], time, endTime, location, owner: modalOwner, type: modalType, color: modalColor, textColor: modalColor ? modalTextColor : '' };
         }
         App.state.selectedDate = dates[0];
         App.showToast('已更新日程');
@@ -223,7 +262,7 @@
           App.state.events.push({
             id: 'ev_' + Date.now() + '_' + idx,
             title, date: d, time, endTime, location,
-            owner: modalOwner, type: modalType, addedBy: App.state.currentRole, done: false
+            owner: modalOwner, type: modalType, color: modalColor, textColor: modalColor ? modalTextColor : '', addedBy: App.state.currentRole, done: false
           });
         });
         App.state.selectedDate = dates[0];

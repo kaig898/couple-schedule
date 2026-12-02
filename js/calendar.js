@@ -135,7 +135,10 @@
           pill.className = 'day-pill pill-todo';
           if (ev.done) pill.style.opacity = '0.55';
         } else {
-          pill.className = `day-pill ${App.getOwnerMeta(ev.owner).pillCls}`;
+          const m = App.getOwnerMeta(ev.owner);
+          pill.className = 'day-pill';
+          pill.style.backgroundColor = ev.color || m.color;
+          pill.style.color = ev.textColor || m.textColor;
         }
         pill.textContent = ev.title;
         pillsWrap.appendChild(pill);
@@ -149,7 +152,7 @@
         App._lastTapTime = now;
 
         st.selectedDate = dateStr;
-        App.saveState();
+        App.saveState(true);
         App.renderCalendar();
         App.renderDayEvents();
 
@@ -235,7 +238,7 @@
 
       const addedByLabel = App.getOwnerMeta(ev.addedBy === 'wife' ? 'wife' : 'me').name + '加入';
       return `
-        <div class="event-card ${meta.borderCls} ${ev.done ? 'done' : ''}">
+        <div class="event-card ${ev.done ? 'done' : ''}" style="border-left-color:${App.escapeHtml(ev.color || meta.color)};">
           <div class="event-main">
             <button type="button" data-action="toggle-done" data-id="${ev.id}" class="check-box ${ev.done ? 'checked' : ''}" aria-label="標記完成">
               ${ev.done ? '✓' : ''}

@@ -44,21 +44,21 @@
 
   document.getElementById('themeToggleBtn').addEventListener('click', () => {
     App.state.theme = App.state.theme === 'dark' ? 'light' : 'dark';
-    App.saveState();
+    App.saveState(true);
     applyTheme();
     App.showToast(App.state.theme === 'dark' ? '已切換為現代深色模式' : '已切換為極簡淺色模式');
   });
 
   document.getElementById('roleBtnMe').addEventListener('click', () => {
     App.state.currentRole = 'me';
-    App.saveState();
+    App.saveState(true);
     renderRoleSwitcher();
     App.showToast(`已切換為：${App.getOwnerMeta('me').label}視角`);
   });
 
   document.getElementById('roleBtnWife').addEventListener('click', () => {
     App.state.currentRole = 'wife';
-    App.saveState();
+    App.saveState(true);
     renderRoleSwitcher();
     App.showToast(`已切換為：${App.getOwnerMeta('wife').label}視角`);
   });
@@ -66,7 +66,7 @@
   document.querySelectorAll('.nav-tab').forEach(btn => {
     btn.addEventListener('click', () => {
       App.state.activeTab = btn.dataset.tab;
-      App.saveState();
+      App.saveState(true);
       renderTabs();
     });
   });
@@ -74,14 +74,14 @@
   document.getElementById('prevMonthBtn').addEventListener('click', () => {
     App.state.viewMonth -= 1;
     if (App.state.viewMonth < 0) { App.state.viewMonth = 11; App.state.viewYear -= 1; }
-    App.saveState();
+    App.saveState(true);
     App.renderCalendar();
   });
 
   document.getElementById('nextMonthBtn').addEventListener('click', () => {
     App.state.viewMonth += 1;
     if (App.state.viewMonth > 11) { App.state.viewMonth = 0; App.state.viewYear += 1; }
-    App.saveState();
+    App.saveState(true);
     App.renderCalendar();
   });
 
@@ -89,7 +89,7 @@
     App.state.viewYear = 2026;
     App.state.viewMonth = 11;
     App.state.selectedDate = App.TODAY_STR;
-    App.saveState();
+    App.saveState(true);
     App.renderCalendar();
     App.renderDayEvents();
   });
@@ -99,7 +99,7 @@
     allCalBtn.addEventListener('click', () => {
       App.state.calOwners = [];
       App.state.calTypes = [];
-      App.saveState();
+      App.saveState(true);
       App.renderCalendar();
     });
   }
@@ -111,7 +111,7 @@
       const idx = App.state.calOwners.indexOf(ow);
       if (idx === -1) App.state.calOwners.push(ow);
       else App.state.calOwners.splice(idx, 1);
-      App.saveState();
+      App.saveState(true);
       App.renderCalendar();
     });
   });
@@ -123,7 +123,7 @@
       const idx = App.state.calTypes.indexOf(tp);
       if (idx === -1) App.state.calTypes.push(tp);
       else App.state.calTypes.splice(idx, 1);
-      App.saveState();
+      App.saveState(true);
       App.renderCalendar();
     });
   });
@@ -131,7 +131,7 @@
   document.querySelectorAll('.filter-chip').forEach(btn => {
     btn.addEventListener('click', () => {
       App.state.filterOwner = btn.dataset.filter;
-      App.saveState();
+      App.saveState(true);
       App.renderDayEvents();
     });
   });
@@ -186,7 +186,7 @@
     const p = App.state.weekAnchorDate.split('-').map(Number);
     const d = new Date(p[0], p[1] - 1, p[2] - 7);
     App.state.weekAnchorDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    App.saveState();
+    App.saveState(true);
     App.renderWeekView();
   });
 
@@ -194,13 +194,13 @@
     const p = App.state.weekAnchorDate.split('-').map(Number);
     const d = new Date(p[0], p[1] - 1, p[2] + 7);
     App.state.weekAnchorDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    App.saveState();
+    App.saveState(true);
     App.renderWeekView();
   });
 
   document.getElementById('thisWeekBtn').addEventListener('click', () => {
     App.state.weekAnchorDate = App.TODAY_STR;
-    App.saveState();
+    App.saveState(true);
     App.renderWeekView();
   });
 
@@ -284,7 +284,12 @@
         if (Array.isArray(parsed.todos)) App.state.todos = parsed.todos;
         if (Array.isArray(parsed.countdowns)) App.state.countdowns = parsed.countdowns;
         App.saveState();
-        App.renderAll();
+        if (App.state.calWide && scrollWrap && wideBtn) {
+    scrollWrap.classList.add('cal-wide');
+    wideBtn.classList.add('active-batch');
+    wideBtn.textContent = '↔️ 正常';
+  }
+  App.renderAll();
   if (App.startAutoSync) App.startAutoSync();
   if (App.startNotifyWatcher) App.startNotifyWatcher();
   if (window.innerWidth < 900 && App.state.activeTab === 'calendar') {
@@ -302,7 +307,12 @@
   document.getElementById('resetDemoBtn').addEventListener('click', () => {
     App.state = JSON.parse(JSON.stringify(App.defaultState));
     App.saveState();
-    App.renderAll();
+    if (App.state.calWide && scrollWrap && wideBtn) {
+    scrollWrap.classList.add('cal-wide');
+    wideBtn.classList.add('active-batch');
+    wideBtn.textContent = '↔️ 正常';
+  }
+  App.renderAll();
   if (App.startAutoSync) App.startAutoSync();
   if (App.startNotifyWatcher) App.startNotifyWatcher();
   if (window.innerWidth < 900 && App.state.activeTab === 'calendar') {
@@ -418,7 +428,12 @@
       });
       const removed = before - App.state.events.length;
       App.saveState();
-      App.renderAll();
+      if (App.state.calWide && scrollWrap && wideBtn) {
+    scrollWrap.classList.add('cal-wide');
+    wideBtn.classList.add('active-batch');
+    wideBtn.textContent = '↔️ 正常';
+  }
+  App.renderAll();
   if (App.startAutoSync) App.startAutoSync();
   if (App.startNotifyWatcher) App.startNotifyWatcher();
   if (window.innerWidth < 900 && App.state.activeTab === 'calendar') {
@@ -447,6 +462,8 @@
     wideBtn.addEventListener('click', () => {
       const isWide = scrollWrap.classList.toggle('cal-wide');
       wideBtn.classList.toggle('active-batch', isWide);
+      App.state.calWide = isWide;
+      App.saveState(true);
       wideBtn.textContent = isWide ? '↔️ 正常' : '↔️ 寬版';
     });
   }
@@ -464,6 +481,11 @@
     nBtn.addEventListener('click', App.requestNotifyPermission);
   }
   App.initModalEvents();
+  if (App.state.calWide && scrollWrap && wideBtn) {
+    scrollWrap.classList.add('cal-wide');
+    wideBtn.classList.add('active-batch');
+    wideBtn.textContent = '↔️ 正常';
+  }
   App.renderAll();
   if (App.startAutoSync) App.startAutoSync();
   if (App.startNotifyWatcher) App.startNotifyWatcher();

@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="CoupleSync" />
   <title>CoupleSync — 我哋一家嘅日程表</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="css/style.css?v=19" />
+  <link rel="stylesheet" href="css/style.css?v=20" />
 </head>
 <body>
   <div class="ambient-bg"></div>
@@ -347,18 +347,22 @@
               <div style="display:flex;gap:6px;">
                 <input id="admMeEmoji" type="text" class="form-input" style="width:54px;text-align:center;" />
                 <input id="admMeName" type="text" class="form-input" placeholder="老公名稱" />
+                <input id="admMeColor" type="color" value="#4f46e5" style="width:42px;height:38px;border:none;background:none;padding:0;cursor:pointer;" />
               </div>
               <div style="display:flex;gap:6px;">
                 <input id="admWifeEmoji" type="text" class="form-input" style="width:54px;text-align:center;" />
                 <input id="admWifeName" type="text" class="form-input" placeholder="老婆名稱" />
+                <input id="admWifeColor" type="color" value="#e11d48" style="width:42px;height:38px;border:none;background:none;padding:0;cursor:pointer;" />
               </div>
               <div style="display:flex;gap:6px;">
                 <input id="admSonEmoji" type="text" class="form-input" style="width:54px;text-align:center;" />
                 <input id="admSonName" type="text" class="form-input" placeholder="仔仔名稱" />
+                <input id="admSonColor" type="color" value="#0284c7" style="width:42px;height:38px;border:none;background:none;padding:0;cursor:pointer;" />
               </div>
               <div style="display:flex;gap:6px;">
                 <input id="admBothEmoji" type="text" class="form-input" style="width:54px;text-align:center;" />
                 <input id="admBothName" type="text" class="form-input" placeholder="全家名稱" />
+                <input id="admBothColor" type="color" value="#059669" style="width:42px;height:38px;border:none;background:none;padding:0;cursor:pointer;" />
               </div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -500,6 +504,24 @@
         </div>
 
         <div>
+          <label class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">標籤顏色（可自訂，預設跟成員色）</label>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" data-ev-color="" class="ev-color-dot mini-btn" style="padding:4px 9px;">跟成員</button>
+            <button type="button" data-ev-color="#2563eb" class="ev-color-dot" style="width:24px;height:24px;border-radius:999px;background:#2563eb;"></button>
+            <button type="button" data-ev-color="#ec4899" class="ev-color-dot" style="width:24px;height:24px;border-radius:999px;background:#ec4899;"></button>
+            <button type="button" data-ev-color="#f59e0b" class="ev-color-dot" style="width:24px;height:24px;border-radius:999px;background:#f59e0b;"></button>
+            <button type="button" data-ev-color="#10b981" class="ev-color-dot" style="width:24px;height:24px;border-radius:999px;background:#10b981;"></button>
+            <button type="button" data-ev-color="#8b5cf6" class="ev-color-dot" style="width:24px;height:24px;border-radius:999px;background:#8b5cf6;"></button>
+            <button type="button" data-ev-color="#334155" class="ev-color-dot" style="width:24px;height:24px;border-radius:999px;background:#334155;"></button>
+            <input id="evCustomColor" type="color" value="#4f46e5" title="自訂顏色" style="width:28px;height:28px;border:none;background:none;padding:0;cursor:pointer;" />
+            <select id="evTextColor" class="form-input" style="width:auto;padding:4px 8px;font-size:12px;">
+              <option value="#ffffff">白字</option>
+              <option value="#09090b">黑字</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
           <label for="evLocation" class="section-sub" style="display:block;margin-bottom:6px;font-weight:600;">地點 / 備註（選填）</label>
           <input id="evLocation" type="text" placeholder="例如：氹仔舊城區 / 記得帶文件" class="form-input" />
         </div>
@@ -538,16 +560,16 @@
 
   <!-- Modular Scripts (Cache-Busted v=5) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/sync-config.js?v=19"></script>
-  <script src="js/state.js?v=19"></script>
-  <script src="js/sync.js?v=19"></script>
-  <script src="js/lunar.js?v=19"></script>
-  <script src="js/calendar.js?v=19"></script>
-  <script src="js/week.js?v=19"></script>
-  <script src="js/shared.js?v=19"></script>
-  <script src="js/modal.js?v=19"></script>
-  <script src="js/admin.js?v=19"></script>
-  <script src="js/notify.js?v=19"></script>
-  <script src="js/app.js?v=19"></script>
+  <script src="js/sync-config.js?v=20"></script>
+  <script src="js/state.js?v=20"></script>
+  <script src="js/sync.js?v=20"></script>
+  <script src="js/lunar.js?v=20"></script>
+  <script src="js/calendar.js?v=20"></script>
+  <script src="js/week.js?v=20"></script>
+  <script src="js/shared.js?v=20"></script>
+  <script src="js/modal.js?v=20"></script>
+  <script src="js/admin.js?v=20"></script>
+  <script src="js/notify.js?v=20"></script>
+  <script src="js/app.js?v=20"></script>
 </body>
 </html>
