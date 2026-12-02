@@ -41,6 +41,8 @@
 
     const firstDay = new Date(st.viewYear, st.viewMonth, 1).getDay();
     const daysInMonth = new Date(st.viewYear, st.viewMonth + 1, 0).getDate();
+    const totalRows = Math.ceil((firstDay + daysInMonth) / 7);
+    grid.style.gridTemplateRows = document.body.classList.contains('cal-fullscreen') ? `repeat(${totalRows}, minmax(0, 1fr))` : '';
 
     for (let i = 0; i < firstDay; i++) {
       const blank = document.createElement('div');
@@ -81,17 +83,18 @@
       }
       topRow.appendChild(leftGrp);
 
-      if (dayEvents.length > 3) {
+      const maxPills = document.body.classList.contains('cal-fullscreen') ? 4 : 3;
+      if (dayEvents.length > maxPills) {
         const more = document.createElement('span');
         more.className = 'day-more';
-        more.textContent = `+${dayEvents.length - 3}`;
+        more.textContent = `+${dayEvents.length - maxPills}`;
         topRow.appendChild(more);
       }
       btn.appendChild(topRow);
 
       const pillsWrap = document.createElement('div');
       pillsWrap.className = 'day-pills';
-      dayEvents.slice(0, 3).forEach(ev => {
+      dayEvents.slice(0, maxPills).forEach(ev => {
         const meta = App.getOwnerMeta(ev.owner);
         const pill = document.createElement('div');
         pill.className = `day-pill ${meta.pillCls}`;
@@ -111,11 +114,22 @@
         App._lastTapTime = now;
 
         if (isDoubleTap && !st.batchMode) {
-          st.batchMode = true;
-          st.batchDates = [dateStr];
-          App.saveState();
-          App.renderCalendar();
-          App.showToast('已開啟批量揀日（可繼續點選或拖曳）');
+          st.selectedDate = dateStr;
+          if (document.body.classList.contains('cal-fullscreen')) {
+            App.setFullscreen(false);
+            App.saveState();
+            App.renderCalendar();
+            App.renderDayEvents();
+            const agenda = document.getElementById('calAgendaCard');
+            if (agenda) agenda.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            App.showToast('已進入編輯模式');
+          } else {
+            st.batchMode = true;
+            st.batchDates = [dateStr];
+            App.saveState();
+            App.renderCalendar();
+            App.showToast('已開啟批量揀日（可繼續點選或拖曳）');
+          }
           return;
         }
 

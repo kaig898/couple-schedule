@@ -492,3 +492,77 @@ html.light-theme .mini-btn.active-batch { color: #047857; }
   color: #818cf8;
   font-weight: 700;
 }
+
+/* Full-Screen Calendar Mode */
+body.cal-fullscreen {
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+body.cal-fullscreen .app-header {
+  display: none;
+}
+body.cal-fullscreen main.container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  max-width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+body.cal-fullscreen #tab-calendar,
+body.cal-fullscreen .cal-layout {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+body.cal-fullscreen #calMainCard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 8px 6px;
+  border-radius: 16px;
+}
+body.cal-fullscreen #calAgendaCard,
+body.cal-fullscreen #searchBarWrap,
+body.cal-fullscreen #searchResultsBox,
+body.cal-fullscreen .cal-legend,
+body.cal-fullscreen #batchModeBtn {
+  display: none !important;
+}
+body.cal-fullscreen .section-head {
+  margin-bottom: 6px;
+}
+body.cal-fullscreen .filter-row {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+}
+body.cal-fullscreen .weekdays-grid {
+  margin-bottom: 4px;
+  flex-shrink: 0;
+}
+body.cal-fullscreen .days-grid {
+  flex: 1;
+  min-height: 0;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 3px;
+}
+body.cal-fullscreen .day-cell {
+  min-height: 0;
+  height: 100%;
+  padding: 3px 2px;
+  border-radius: 9px;
+}
+body.cal-fullscreen .day-pill {
+  font-size: 10px;
+  padding: 2px 3px;
+  line-height: 1.2;
+}

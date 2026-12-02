@@ -175,6 +175,9 @@
       App.state.events = App.state.events.filter(x => x.id !== id);
       App.saveState();
       App.renderAll();
+  if (window.innerWidth < 900 && App.state.activeTab === 'calendar') {
+    App.setFullscreen(true);
+  }
       App.showToast('已刪除日程');
     }
   });
@@ -286,6 +289,9 @@
         if (Array.isArray(parsed.countdowns)) App.state.countdowns = parsed.countdowns;
         App.saveState();
         App.renderAll();
+  if (window.innerWidth < 900 && App.state.activeTab === 'calendar') {
+    App.setFullscreen(true);
+  }
         App.showToast('成功匯入日程備份');
       } catch (err) {
         App.showToast('檔案格式不正確');
@@ -299,6 +305,9 @@
     App.state = JSON.parse(JSON.stringify(App.defaultState));
     App.saveState();
     App.renderAll();
+  if (window.innerWidth < 900 && App.state.activeTab === 'calendar') {
+    App.setFullscreen(true);
+  }
     App.showToast('已重設為範例日程');
   });
 
@@ -410,11 +419,36 @@
       const removed = before - App.state.events.length;
       App.saveState();
       App.renderAll();
+  if (window.innerWidth < 900 && App.state.activeTab === 'calendar') {
+    App.setFullscreen(true);
+  }
       App.showToast(`已安全清理 ${removed} 項日程`);
     });
   }
 
   if (App.initAdminEvents) App.initAdminEvents();
+
+  App.setFullscreen = function (on) {
+    document.body.classList.toggle('cal-fullscreen', !!on);
+    const btn = document.getElementById('toggleFullscreenBtn');
+    if (btn) {
+      btn.textContent = on ? '✏️ 編輯' : '⛶ 全屏';
+      btn.classList.toggle('active-batch', !!on);
+    }
+    if (App.renderCalendar) App.renderCalendar();
+  };
+
+  const fsBtn = document.getElementById('toggleFullscreenBtn');
+  if (fsBtn) {
+    fsBtn.addEventListener('click', () => {
+      const next = !document.body.classList.contains('cal-fullscreen');
+      App.setFullscreen(next);
+    });
+  }
+
   App.initModalEvents();
   App.renderAll();
+  if (window.innerWidth < 900 && App.state.activeTab === 'calendar') {
+    App.setFullscreen(true);
+  }
 })(window.CoupleApp);
